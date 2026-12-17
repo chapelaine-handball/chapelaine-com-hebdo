@@ -169,8 +169,9 @@ export const DataCleaner = {
 
   toISO(dateStr) {
     if (!dateStr) return '';
-    const [jour, mois, annee] = dateStr.split('/');
-    return `${annee}-${mois}-${jour}`;
+    const [jour, mois, annee] = dateStr.trim().split('/');
+    if (!jour || !mois || !annee) return '';
+    return `${annee.trim()}-${mois.trim().padStart(2, '0')}-${jour.trim().padStart(2, '0')}`;
   },
 
   nettoyerResultat(ligne) {

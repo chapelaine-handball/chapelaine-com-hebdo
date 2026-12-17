@@ -184,7 +184,7 @@ export function initialiserComHebdo() {
 
     KifekoiRenderer.render(dernierMatchs);
     VisuelRenderer.renderAnnonce(dernierMatchs);
-    VisuelRenderer.renderResultats(resultats);
+    VisuelRenderer.renderResultats(resultats, semaine);
 
     const btnSheets = document.getElementById('btn-export-sheets');
     if (btnSheets) {

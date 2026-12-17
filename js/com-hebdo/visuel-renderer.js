@@ -8,8 +8,9 @@ export const VisuelRenderer = {
 
     const emptyState  = document.getElementById('empty-annonce');
     const subTabs     = document.getElementById('sub-tabs-annonce');
+    const matchsDates = (matchs || []).filter(m => Boolean(m.dateISO));
 
-    if (!matchs || matchs.length === 0) {
+    if (matchsDates.length === 0) {
       emptyState.style.display = '';
       subTabs.style.display    = 'none';
       return;
@@ -20,7 +21,7 @@ export const VisuelRenderer = {
 
     // Grouper par jour
     const parJour = new Map();
-    matchs.forEach(m => {
+    matchsDates.forEach(m => {
       if (!parJour.has(m.dateISO)) parJour.set(m.dateISO, { label: m.jour, matchs: [] });
       parJour.get(m.dateISO).matchs.push(m);
     });
@@ -114,7 +115,40 @@ export const VisuelRenderer = {
 
   // ─── RÉSULTATS ───────────────────────────────────────────────────────────────
 
-  renderResultats(resultats) {
+  // Formate une Date locale au format ISO YYYY-MM-DD sans décalage UTC.
+  formaterDateLocaleISO(date) {
+    const annee = date.getFullYear();
+    const mois = String(date.getMonth() + 1).padStart(2, '0');
+    const jour = String(date.getDate()).padStart(2, '0');
+    return `${annee}-${mois}-${jour}`;
+  },
+
+  // Retourne la date ISO (YYYY-MM-DD) du samedi de la semaine "YYYY-SS", ou
+  // par défaut celle du samedi correspondant au premier résultat daté.
+  dateSamediISO(semaine = '', resultats = []) {
+    const matchSemaine = (semaine || '').trim().match(/^(\d{4})-(\d{1,2})$/);
+    if (matchSemaine) {
+      const annee = Number(matchSemaine[1]);
+      const numSemaine = Number(matchSemaine[2]);
+      const date = new Date(annee, 0, 4);
+      const jourIso = date.getDay() || 7;
+      date.setDate(date.getDate() - (jourIso - 1) + (numSemaine - 1) * 7 + 5);
+      return this.formaterDateLocaleISO(date);
+    }
+
+    const premierDate = (resultats || []).find(r => /^\d{4}-\d{2}-\d{2}$/.test(r?.dateISO || ''));
+    if (premierDate) {
+      const [annee, mois, jour] = premierDate.dateISO.split('-').map(Number);
+      const date = new Date(annee, mois - 1, jour);
+      const jourIso = date.getDay() || 7;
+      date.setDate(date.getDate() + (6 - jourIso));
+      return this.formaterDateLocaleISO(date);
+    }
+
+    return '';
+  },
+
+  renderResultats(resultats, semaine = '') {
     const container = document.getElementById('visuel-resultats');
     container.innerHTML = '';
 
@@ -126,10 +160,13 @@ export const VisuelRenderer = {
     const wrap = document.createElement('div');
     wrap.className = 'visuel-wrap';
 
+    const samediISO = this.dateSamediISO(semaine, resultats);
+    const nomFichier = samediISO ? `resultats_${samediISO}` : 'resultats';
+
     const btnDl = document.createElement('button');
     btnDl.className = 'btn-download';
     btnDl.textContent = '⬇ Télécharger';
-    btnDl.addEventListener('click', () => this.telecharger('carte-resultats', 'resultats'));
+    btnDl.addEventListener('click', () => this.telecharger('carte-resultats', nomFichier));
     wrap.appendChild(btnDl);
 
     const card = this.creerCarteResultats(resultats);
