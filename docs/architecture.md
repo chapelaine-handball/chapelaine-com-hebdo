@@ -144,7 +144,7 @@ Chaque module et capacité du code source est couvert par une spécification pri
 | `com-hebdo/resolution-equipes` | `openspec/specs/com-hebdo/resolution-equipes/spec.md` | `js/com-hebdo/competitions.js`, `data-cleaner.js`, `visuel-renderer.js` |
 | `com-hebdo/matchs-non-conclus` | `openspec/specs/com-hebdo/matchs-non-conclus/spec.md` | `js/com-hebdo/data-cleaner.js`, `data-extractor.js`, `com-hebdo-app.js` |
 | `com-hebdo/planning-kifekoi` | `openspec/specs/com-hebdo/planning-kifekoi/spec.md` | `js/com-hebdo/data-cleaner.js`, `kifekoi-renderer.js` |
-| `com-hebdo/visuels-reseaux-sociaux` | `openspec/specs/com-hebdo/visuels-reseaux-sociaux/spec.md` | `js/com-hebdo/data-cleaner.js`, `visuel-renderer.js` |
+| `com-hebdo/visuels-reseaux-sociaux` | `openspec/specs/com-hebdo/visuels-reseaux-sociaux/spec.md` | `js/com-hebdo/com-hebdo-app.js`, `data-cleaner.js`, `visuel-renderer.js` |
 | `com-hebdo/export-google-sheets` | `openspec/specs/com-hebdo/export-google-sheets/spec.md` | `js/com-hebdo/google-sheets.js`, `google-config.js` |
 | `frais-km/abandon-frais` | `openspec/specs/frais-km/abandon-frais/spec.md` | `js/frais-km/frais-km-app.js`, `bareme-etat.js`, `distances-clubs.js`, `generateur-abandon-pdf.js` |
 

@@ -139,6 +139,14 @@ Le badge **D** indique une désignation officielle fédérale, à distinguer d'u
 
 ---
 
+## Visuels réseaux sociaux (PNG)
+
+Chaque carte générée (`html2canvas`, échelle `2`) propose un bouton **⬇ Télécharger** avec un nom de fichier daté par défaut au format ISO (`AAAA-MM-JJ`) :
+- **Visuel Annonce** (`Game DAY`) : `annonce_<AAAA-MM-JJ>.png` avec la date du jour concerné (samedi ou dimanche) ; les rencontres de programme sans date fixée (`le` vide) sont exclues.
+- **Visuel Résultats** (`Les résultats`) : `resultats_<AAAA-MM-JJ>.png` avec la date du **samedi** de la semaine sélectionnée (y compris lorsque les résultats de la semaine ont été joués le dimanche).
+
+---
+
 ## Export Google Sheets
 
 ### Accès
