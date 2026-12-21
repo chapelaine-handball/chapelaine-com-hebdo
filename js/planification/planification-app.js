@@ -24,7 +24,12 @@ import {
   rendreKifekoiPrevisualisation,
   resumerStatutsKifekoi,
 } from './kifekoi-previsualisation.js';
-import { planifierSaison, validerEtCreerForcage } from './moteur-planification.js';
+import {
+  listerInversionsPossibles,
+  planifierSaison,
+  validerEtCreerForcage,
+  validerEtCreerInversion,
+} from './moteur-planification.js';
 import {
   echapperHtml,
   rendreEditeurLigne3Html,
@@ -471,7 +476,7 @@ function ouvrirModaleCellule(cle) {
       <div id="planif-modale-occupes" class="planif-modale-occupes"></div>
       <label class="planif-check planif-check--block">
         <input type="checkbox" id="planif-modale-forcer" ${evt.statut === 'force' ? 'checked' : ''}>
-        <span>Forcer / verrouiller ce créneau (un créneau déjà pris doit d'abord être libéré)</span>
+        <span>Forcer / verrouiller ce créneau (un créneau déjà pris doit d'abord être libéré). Décochez pour supprimer le forçage.</span>
       </label>
       <label class="fkm-field">Commentaire justificatif (obligatoire si forçage ou contrainte violée)
         <textarea id="planif-modale-commentaire" rows="3" placeholder="Ex. Accord de l'adversaire pour jouer à 14h le dimanche…">${echapperHtml(evt.commentaire || '')}</textarea>
@@ -541,6 +546,18 @@ function ouvrirModaleCellule(cle) {
   document.getElementById('planif-modale-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const errEl = document.getElementById('planif-modale-erreur');
+
+    // Case décochée sur un match forcé : suppression du forçage, retour à la planification automatique
+    if (evt.statut === 'force' && !document.getElementById('planif-modale-forcer').checked) {
+      delete etat.config.decisions[cle];
+      delete etat.config.propositions[cle];
+      if (etat.config.liberesManuellement) delete etat.config.liberesManuellement[cle];
+      modale.classList.add('hidden');
+      lancerPlanificationAuto({ conserverLiberes: true, respecterLiberes: true });
+      afficherStatut(`Forçage supprimé pour ${evt.idColonne} (${evt.semaine}) : match replanifié automatiquement.`, 'info');
+      return;
+    }
+
     const evtsSemaine = etat.modele.evenements.filter((x) => x.semaine === evt.semaine);
     const res = validerEtCreerForcage(
       evt,
@@ -572,7 +589,70 @@ function ouvrirModaleCellule(cle) {
     afficherStatut(`Décision enregistrée et commentée pour ${evt.idColonne} (${evt.semaine}).`, 'ok');
   });
 
+  ajouterSectionInversion(evt, body, modale);
   modale.classList.remove('hidden');
+}
+
+/**
+ * Ajoute à la modale la section d'inversion (salle, jour et horaire) avec un autre match du week-end.
+ */
+function ajouterSectionInversion(evt, body, modale) {
+  const evtsSemaine = etat.modele.evenements.filter((x) => x.semaine === evt.semaine);
+  const candidats = listerInversionsPossibles(evt, evtsSemaine);
+  if (candidats.length === 0) return;
+
+  const libelleCreneau = (x) => `${SALLES_PARTENAIRES_DEFAUT[x.salleEffectif]?.nom || x.salleEffectif}, ${x.jourSemaine} ${x.horaireEffectif}`;
+  const options = [...candidats]
+    .sort((a, b) => (horaireVersMinutes(a.horaireEffectif) ?? 0) - (horaireVersMinutes(b.horaireEffectif) ?? 0))
+    .map((x) => `<option value="${echapperHtml(x.cle)}">${echapperHtml(x.idColonne)} — ${echapperHtml(x.adversaire)} (${echapperHtml(libelleCreneau(x))})</option>`)
+    .join('');
+
+  body.insertAdjacentHTML('beforeend', `
+    <form id="planif-inversion-form" class="planif-modale-form planif-inversion">
+      <div class="planif-occ-titre">🔁 Inverser salle et horaire avec un autre match du week-end</div>
+      <label class="fkm-field">Match à inverser
+        <select id="planif-inversion-cible">${options}</select>
+      </label>
+      <label class="fkm-field">Commentaire (obligatoire si une contrainte forçable est violée)
+        <textarea id="planif-inversion-commentaire" rows="2"></textarea>
+      </label>
+      <div id="planif-inversion-erreur" class="planif-modale-erreur hidden"></div>
+      <div class="planif-modale-actions">
+        <button type="submit" class="btn-generer planif-btn">Inverser les deux matchs</button>
+      </div>
+    </form>
+  `);
+
+  document.getElementById('planif-inversion-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById('planif-inversion-erreur');
+    const cible = etat.modele.evenementsParCle.get(document.getElementById('planif-inversion-cible').value);
+    const res = validerEtCreerInversion(
+      evt,
+      cible,
+      { commentaire: document.getElementById('planif-inversion-commentaire').value },
+      etat.config,
+      evtsSemaine
+    );
+
+    if (!res.ok) {
+      const details = (res.violations || []).map((v) => `• ${v.message}`).join('\n');
+      errEl.textContent = details ? `${res.erreur}\n${details}` : res.erreur;
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    Object.entries(res.decisions).forEach(([cle, decision]) => {
+      etat.config.decisions[cle] = decision;
+      delete etat.config.propositions[cle];
+      if (etat.config.liberesManuellement) delete etat.config.liberesManuellement[cle];
+    });
+    persisterConfig();
+    recalculerModele();
+    rendreTout();
+    modale.classList.add('hidden');
+    afficherStatut(`Matchs inversés : ${evt.idColonne} ⇄ ${cible.idColonne} (${evt.semaine}).`, 'ok');
+  });
 }
 
 function lancerPlanificationAuto(options = {}) {
@@ -623,6 +703,11 @@ export function initialiserPlanification() {
   document.getElementById('planif-kifekoi-semaine')?.addEventListener('change', (ev) => {
     etat.semaineKifekoi = ev.target.value;
     rendrePanneauKifekoi();
+  });
+  // Clic sur une ligne du kifekoi : même modale que la matrice (modifier / inverser)
+  document.getElementById('planif-kifekoi-contenu')?.addEventListener('click', (ev) => {
+    const ligne = ev.target.closest('tr[data-cle]');
+    if (ligne) ouvrirModaleCellule(ligne.dataset.cle);
   });
   document.getElementById('planif-kifekoi-prec')?.addEventListener('click', () => changerSemaineKifekoi(-1));
   document.getElementById('planif-kifekoi-suiv')?.addEventListener('click', () => changerSemaineKifekoi(1));

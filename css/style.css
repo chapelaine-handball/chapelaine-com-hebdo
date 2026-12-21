@@ -2232,3 +2232,12 @@ select option.semaine-passee {
 .planif-occ-vide {
   color: #86efac;
 }
+
+/* Aperçu kifekoi du module Planification : lignes cliquables */
+#planif-kifekoi-contenu .kifekoi-table tr[data-cle] {
+  cursor: pointer;
+}
+
+#planif-kifekoi-contenu .kifekoi-table tr[data-cle]:hover td {
+  background: rgba(255, 255, 255, .05);
+}

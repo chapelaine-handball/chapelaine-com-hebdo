@@ -76,9 +76,9 @@ Le solveur repose sur un registre déclaratif séparant :
 - **Contraintes souples pondérées** : `preference_coutanciere` (poids `850` — favorise
   systématiquement `La Coutancière` lorsqu'elle est disponible pour les collectifs hors Porterie),
   `regroupement_seniors` (poids `260` — doublé `SF+SF`, `SM+SM` ou mixte `SF+SM`),
-  `equite_salles_alliance` (poids `180` — arbitre les débordements vers `Jean Jahan`),
+  `equite_salles_alliance` (poids `1500` — arbitre les débordements vers `Jean Jahan`),
   `ordre_age_croissant` (poids `180` — du plus jeune au plus âgé `U11` → `U19`),
-  `preference_samedi` (poids `120`).
+  `preference_samedi` (poids `800`).
 
 Si un week-end déborde le dimanche à partir de `10h00` mais peut être résolu dès `09h00`,
 une **alerte de confirmation explicite** s'affiche avant d'appliquer un créneau à `09h00`.
@@ -89,9 +89,17 @@ Le clic sur une cellule non conclue ouvre une modale affichant les **créneaux d
 dans la salle et le jour sélectionnés. **Tout forçage sur un créneau déjà pris (y compris par
 une proposition par défaut) est refusé** : il faut d'abord cliquer sur **Libérer ce créneau**.
 Pour toute autre contrainte forçable, un **commentaire justificatif** non vide est exigé,
-conservé lors des replanifications et exporté en **note de cellule Google Sheets**.
+conservé lors des replanifications (stocké dans `_Config_Planification`, jamais exporté en note de la grille Google Sheets).
+Décocher « Forcer » sur un match forcé supprime le forçage et le replanifie automatiquement.
 
 ---
+
+### Inversion de deux matchs
+
+Dans la modale d'un match placé (proposé ou forcé), la section **Inverser** liste les autres matchs placés du même
+week-end. L'inversion échange la **salle, le jour et l'horaire de coup d'envoi** : A prend le créneau de B et inversement. Chaque match est évalué sur le créneau de l'autre : les contraintes non forçables
+(ex. Porterie à Jean Jahan, chevauchement, indisponibilité) bloquent, les autres exigent un commentaire.
+Les deux matchs deviennent des décisions forcées (`Inversion avec …`). Un match conclu n'est jamais inversable.
 
 ### Onglet Kifekoi (prévisualisation)
 
@@ -99,7 +107,8 @@ L'onglet **Kifekoi**, après *Règles du moteur*, offre un sélecteur de week-en
 Précédent / Suivant) qui prévisualise le kifekoi d'après la planification courante
 (conclus, proposés, forcés). Il réutilise `KifekoiRenderer` de Com Hebdo via
 `js/planification/kifekoi-previsualisation.js`. Les matchs sans jour ni horaire vont dans
-« Match non défini ».
+« Match non défini ». Un clic sur une ligne ouvre la même modale que la matrice :
+modification / forçage commenté et inversion avec un autre match, depuis la vue kifekoi.
 
 ---
 

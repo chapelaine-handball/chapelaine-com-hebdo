@@ -237,7 +237,9 @@ export function rendreEquiteHtml(modele, config) {
     const classeEcart = ecart >= 2 ? 'planif-ecart--warn' : 'planif-ecart--ok';
 
     const celluleSalle = (idSalle) => {
-      if (!b.sallesAutorisees.includes(idSalle)) {
+      // Une salle non automatique (ex. Olympie) reste affichée dès qu'elle a un historique à compter
+      const aDeLHistorique = (b.total[idSalle] || 0) > 0 || (parseInt(aj[idSalle]) || 0) !== 0;
+      if (!b.sallesAutorisees.includes(idSalle) && !aDeLHistorique) {
         return '<td class="planif-eq-na">—</td>';
       }
       return `

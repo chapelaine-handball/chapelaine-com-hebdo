@@ -310,7 +310,7 @@ export function creerRegistreContraintesDefaut() {
       description: 'Arbitre les débordements vers Jean Jahan selon le cumul réalisé et proposé sur la saison.',
       type: 'souple',
       active: true,
-      poids: 180,
+      poids: 1500,
       evaluer(candidat, contexte) {
         if (!contexte.colonne?.estAlliance) return { score: 0 };
         const autorisees = (contexte.colonne.sallesAutorisees || []).filter((s) => SALLES_AUTOMATIQUES.includes(s));
@@ -330,7 +330,7 @@ export function creerRegistreContraintesDefaut() {
       description: 'Favorise le remplissage du samedi avant de basculer sur le dimanche.',
       type: 'souple',
       active: true,
-      poids: 120,
+      poids: 800,
       evaluer(candidat) {
         return { score: candidat.jourSemaine === 'samedi' ? 1 : -0.4 };
       },

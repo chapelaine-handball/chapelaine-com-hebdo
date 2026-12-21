@@ -284,10 +284,7 @@ export function construireRequetesBatchCalendrier(sheetId, modele, config) {
         const style = resoudreStyleCellule(evt, col);
         const texte = formaterTexteCellule(evt);
         const notes = [];
-        if (evt.commentaire) notes.push(`Forçage / Note : ${evt.commentaire}`);
-        if (evt.contraintesForcees?.length) {
-          notes.push(`Contraintes forcées :\n- ${evt.contraintesForcees.join('\n- ')}`);
-        }
+        // Les commentaires de forçage / d'inversion restent internes (_Config_Planification) : jamais exportés en note
         if (evt.statut === 'propose') {
           notes.push('[Proposition automatique non envoyée]');
         }
