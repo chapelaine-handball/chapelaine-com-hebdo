@@ -76,9 +76,9 @@ Le solveur repose sur un registre déclaratif séparant :
 - **Contraintes souples pondérées** : `preference_coutanciere` (poids `850` — favorise
   systématiquement `La Coutancière` lorsqu'elle est disponible pour les collectifs hors Porterie),
   `regroupement_seniors` (poids `260` — doublé `SF+SF`, `SM+SM` ou mixte `SF+SM`),
-  `equite_salles_alliance` (poids `180` — arbitre les débordements vers `Jean Jahan`),
+  `equite_salles_alliance` (poids `1500` — arbitre les débordements vers `Jean Jahan`),
   `ordre_age_croissant` (poids `180` — du plus jeune au plus âgé `U11` → `U19`),
-  `preference_samedi` (poids `120`).
+  `preference_samedi` (poids `800`).
 
 Si un week-end déborde le dimanche à partir de `10h00` mais peut être résolu dès `09h00`,
 une **alerte de confirmation explicite** s'affiche avant d'appliquer un créneau à `09h00`.
