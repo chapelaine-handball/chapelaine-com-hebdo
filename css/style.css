@@ -2241,3 +2241,29 @@ select option.semaine-passee {
 #planif-kifekoi-contenu .kifekoi-table tr[data-cle]:hover td {
   background: rgba(255, 255, 255, .05);
 }
+
+/* Onglets Conclusions Laurent / Christophe */
+.planif-conclusions-table tbody tr[data-action-cell] {
+  cursor: pointer;
+}
+
+.planif-conclusions-table tbody tr[data-action-cell]:hover td {
+  background: rgba(255, 255, 255, .05);
+}
+
+.planif-dimanche-txt {
+  color: #f87171;
+  font-weight: 700;
+}
+
+.planif-statut-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.planif-statut-badge--conclu { background: rgba(34, 197, 94, .2); color: #86efac; }
+.planif-statut-badge--propose { background: rgba(59, 130, 246, .2); color: #93c5fd; }
+.planif-statut-badge--force { background: rgba(234, 88, 12, .25); color: #fdba74; }

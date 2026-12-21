@@ -32,6 +32,7 @@ import {
 } from './moteur-planification.js';
 import {
   echapperHtml,
+  rendreConclusionsHtml,
   rendreEditeurLigne3Html,
   rendreEditeurReglesHtml,
   rendreEditeurWeekendsHtml,
@@ -61,6 +62,10 @@ const etat = {
   filtres: {
     phase: 'toutes',
     statut: 'tous',
+  },
+  filtresConclusions: {
+    laurent: { statut: 'tous', semaine: '', collectif: '' },
+    christophe: { statut: 'tous', semaine: '', collectif: '' },
   },
   nonPlaces: [],
   demandesOuverture9h: [],
@@ -162,6 +167,28 @@ function rendreTout() {
   rendrePanneauWeekends();
   rendrePanneauRegles();
   rendrePanneauKifekoi();
+  rendrePanneauConclusions('laurent');
+  rendrePanneauConclusions('christophe');
+}
+
+function rendrePanneauConclusions(typeVue) {
+  const el = document.getElementById(`planif-conclusions-${typeVue}-contenu`);
+  if (!el || !etat.modele || !etat.config) return;
+  const filtres = etat.filtresConclusions[typeVue];
+  el.innerHTML = rendreConclusionsHtml(etat.modele, etat.config, typeVue, filtres);
+
+  el.querySelectorAll('select[data-concl-filtre]').forEach((sel) => {
+    sel.addEventListener('change', () => {
+      filtres[sel.dataset.conclFiltre] = sel.value;
+      rendrePanneauConclusions(typeVue);
+    });
+  });
+
+  el.querySelectorAll('[data-action-cell]').forEach((ligne) => {
+    ligne.addEventListener('click', () => {
+      ouvrirModaleCellule(ligne.dataset.actionCell);
+    });
+  });
 }
 
 function rendrePanneauKifekoi() {

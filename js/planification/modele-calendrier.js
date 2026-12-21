@@ -174,6 +174,30 @@ function resoudreIdColonne(ligne, nomEquipe, numEquipe, idsColonnes) {
 }
 
 /**
+ * Détecte le club porteur ('treillieres' | 'porterie' | 'chapelaine') d'un événement.
+ * @param {Array<Object>} sousMatchs
+ * @param {Object} colonne
+ * @returns {string}
+ */
+function detecterClubPorteur(sousMatchs, colonne) {
+  const cibles = sousMatchs.filter((m) => m._cote === 'rec');
+  const liste = cibles.length > 0 ? cibles : sousMatchs.filter((m) => m._estDom);
+  for (const m of liste) {
+    const numRec = (m['Num rec'] || '').trim();
+    if (numRec === '6244085') return 'treillieres';
+    if (numRec === '6244021') return 'porterie';
+    if (numRec === '6244038') return 'chapelaine';
+  }
+  for (const m of liste) {
+    const clubRec = m['club rec'] || '';
+    if (/HBC\s*(?:DU\s*)?GESVRES|TREILLIERES/i.test(clubRec)) return 'treillieres';
+    if (/PORTERIE/i.test(clubRec)) return 'porterie';
+    if (/CHAPEL/i.test(clubRec)) return 'chapelaine';
+  }
+  return colonne?.clubPorteur || (colonne?.clubPur === 'porterie' ? 'porterie' : 'chapelaine');
+}
+
+/**
  * Construit le libellé court d'un événement à afficher dans une cellule du calendrier.
  * @param {Array<Object>} sousMatchs
  * @param {boolean} estDomicile
@@ -568,6 +592,7 @@ export function construireModeleCalendrier(fichiersTextes, config, options = {})
         || (!h && m._estDom && r.includes('PORTERIE') && !r.includes('CHAPEL'));
     });
     const estEquipePorterie = colonne.clubPur === 'porterie' || hotePorterie;
+    const clubPorteur = detecterClubPorteur(sousMatchs, colonne);
 
     const evt = {
       cle,
@@ -576,6 +601,8 @@ export function construireModeleCalendrier(fichiersTextes, config, options = {})
       codesRenc,
       estDomicile,
       estEquipePorterie,
+      clubPorteur,
+      estPorteParTreillieres: clubPorteur === 'treillieres',
       estCoupe,
       estTriangulaire,
       nbSousMatchs: sousMatchs.length,
@@ -638,41 +665,66 @@ export function calculerBilanEquiteSalles(evenements, config) {
   const sallesIds = ['coutanciere', 'jahan', 'olympie'];
   const ajustements = config?.ajustementsEquite || {};
 
-  return (config?.colonnes || [])
-    .filter((c) => c.estAlliance)
-    .map((col) => {
-      const realise = { coutanciere: 0, jahan: 0, olympie: 0 };
-      const propose = { coutanciere: 0, jahan: 0, olympie: 0 };
-      const total = { coutanciere: 0, jahan: 0, olympie: 0 };
+  return (config?.colonnes || []).map((col) => {
+    const realise = { coutanciere: 0, jahan: 0, olympie: 0 };
+    const propose = { coutanciere: 0, jahan: 0, olympie: 0 };
+    const total = { coutanciere: 0, jahan: 0, olympie: 0 };
+    let domicileRealise = 0;
+    let domicilePropose = 0;
+    let exterieur = 0;
 
-      const ajCol = ajustements[col.id] || {};
-      sallesIds.forEach((s) => {
-        const val = parseInt(ajCol[s]) || 0;
-        realise[s] += val;
-      });
-
-      evenements.forEach((evt) => {
-        if (evt.idColonne !== col.id || !evt.estDomicile) return;
-        const salle = evt.salleEffectif;
-        if (!salle || !(salle in realise)) return;
-        if (evt.statut === 'conclu') {
-          realise[salle] += 1;
-        } else if (evt.statut === 'force' || evt.statut === 'propose') {
-          propose[salle] += 1;
-        }
-      });
-
-      sallesIds.forEach((s) => {
-        total[s] = realise[s] + propose[s];
-      });
-
-      return {
-        idColonne: col.id,
-        libelle: col.libelle.replace(/\n/g, ' — '),
-        sallesAutorisees: [...col.sallesAutorisees],
-        realise,
-        propose,
-        total,
-      };
+    const ajCol = ajustements[col.id] || {};
+    sallesIds.forEach((s) => {
+      const val = parseInt(ajCol[s]) || 0;
+      realise[s] += val;
     });
+
+    evenements.forEach((evt) => {
+      if (evt.idColonne !== col.id || evt.statut === 'report') return;
+
+      if (evt.jourSemaine === 'dimanche') {
+        if (evt.estDomicile) {
+          if (evt.statut === 'conclu') {
+            domicileRealise += 1;
+          } else if (evt.statut === 'force' || evt.statut === 'propose') {
+            domicilePropose += 1;
+          }
+        } else {
+          exterieur += 1;
+        }
+      }
+
+      if (!evt.estDomicile) return;
+      const salle = evt.salleEffectif;
+      if (!salle || !(salle in realise)) return;
+      if (evt.statut === 'conclu') {
+        realise[salle] += 1;
+      } else if (evt.statut === 'force' || evt.statut === 'propose') {
+        propose[salle] += 1;
+      }
+    });
+
+    sallesIds.forEach((s) => {
+      total[s] = realise[s] + propose[s];
+    });
+
+    const domicile = domicileRealise + domicilePropose;
+
+    return {
+      idColonne: col.id,
+      libelle: col.libelle.replace(/\n/g, ' — '),
+      estAlliance: Boolean(col.estAlliance),
+      sallesAutorisees: [...col.sallesAutorisees],
+      realise,
+      propose,
+      total,
+      dimanche: {
+        domicileRealise,
+        domicilePropose,
+        domicile,
+        exterieur,
+        total: domicile + exterieur,
+      },
+    };
+  });
 }

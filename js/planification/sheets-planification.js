@@ -265,9 +265,8 @@ export function construireRequetesBatchCalendrier(sheetId, modele, config) {
     const notesIndisp = (sem.indisponibilitesSalles || [])
       .map((i) => `${i.motif || 'Indisponible'} (${i.salle}, ${i.jourSemaine} ${i.debut}–${i.fin})`)
       .join('\n');
-    const libA = sem.codeJournee ? `${sem.libelle}\n[${sem.codeJournee}]` : sem.libelle;
     const cellules = [
-      creerCelluleSheets(libA, {
+      creerCelluleSheets(sem.libelle, {
         fond: sem.vacances ? COULEURS_LIGNE_48.vacances : '#FFFFFF',
         texte: '#000000',
         note: notesIndisp || undefined,
@@ -290,9 +289,6 @@ export function construireRequetesBatchCalendrier(sheetId, modele, config) {
         }
         if (evt.detailsTriangulaire) {
           notes.push(evt.detailsTriangulaire);
-        }
-        if (evt.distanceKm !== null) {
-          notes.push(`Distance estimée : ${evt.distanceKm} km (aller simple)`);
         }
 
         cellules.push(
