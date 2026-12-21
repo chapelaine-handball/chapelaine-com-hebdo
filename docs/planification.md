@@ -1,0 +1,131 @@
+# 📅 Module Planification saisonnière
+
+Le module **Planification** (`#module-planification`, `js/planification/`) permet de
+visualiser le calendrier complet de la saison 2026/2027 (à l'image de `calendrier 26_27.xlsx`),
+de proposer automatiquement des conclusions (salle, jour, horaire) pour les matchs à domicile
+non conclus et de synchroniser en bidirectionnel la grille et sa configuration dans le même
+classeur Google Sheets que le *kifekoi*.
+
+---
+
+## 1. Jeu de données par défaut
+
+Par défaut, le module charge **exclusivement** les six exports GestHand suivants :
+
+- **Résultats** : `assets/csv/2026-12-21_export-0.csv`, `2026-12-21_export-2.csv`, `2026-12-21_export-4.csv`
+- **Programmes** : `assets/csv/2026-12-21_export-1.csv`, `2026-12-21_export-3.csv`, `2026-12-21_export-5.csv`
+
+Un bouton **Importer CSV** permet de remplacer ce jeu à la demande durant la session.
+Les rencontres sont dédoublonnées par `code renc` en fusionnant les données `resultat`
+et `programme`.
+
+---
+
+## 2. Code visuel (lignes 1–3 et 47–48)
+
+| Élément visuel | Couleur / Style | Signification |
+| :--- | :--- | :--- |
+| Match extérieur | Fond `#D8D8D8` | Rencontre jouée à l'extérieur |
+| Vacances scolaires | Fond `#FBD4B4` (col. `A`) | Semaine de vacances scolaires |
+| Domicile équipe propre Chapelaine | Fond `#FFFFFF` | Match à domicile d'un collectif 100 % Chapelaine |
+| Domicile Alliance La Chapelle | Fond `#00B050` | Match à domicile Alliance joué à La Coutancière / Mazaire |
+| Domicile Alliance Porterie | Fond `#8DB3E2` | Match à domicile Alliance joué à Jean Jahan |
+| Domicile Porterie pur | Fond `#4F81BD` | `U11 Mixte Porterie` à Jean Jahan |
+| Domicile Alliance Treillières | Fond `#B2A1C7` | Match à domicile Alliance joué à Olympie |
+| Bordure noire épaisse (`3px`) | `SOLID_THICK` | Conclusion envoyée / match conclu (**verrouillé**) |
+| Pastille `P` / `F` / `?` | Bleu / Orange / Jaune | Proposé auto / Forcé commenté / À planifier |
+| Préfixe `[V]` | Texte gras | Adversaire en maillot vert à domicile (`Coul. Vis`) |
+| Texte rouge + `d ` | `#FF0000` | Rencontre programmée le dimanche |
+| Texte bleu | `#548DD4` | Compétition de Coupe |
+| Texte barré | `line-through` | Rencontre reportée / forfait |
+
+---
+
+## 3. Configuration éditable
+
+1. **Ligne 3 par catégorie / collectif** (`Configuration Ligne 3`) : division, taille de ballon,
+   format de jeu, durée d'occupation salle, plages horaires samedi et dimanche, salles partenaires
+   autorisées et tranches kilométriques (`<= 50 km`, `50–120 km`, `> 120 km`).
+2. **Week-ends spéciaux & indisponibilités** (`Week-ends & Salles`) : code journée (`J1`–`J10`,
+   `R`, `C/R`, `C*/R`, `FINALE 44`), vacances scolaires, autorisation `09h00` le dimanche,
+   surcharges par collectif (ex. lignes `33`, `37` et `38`) et créneaux d'indisponibilité de salle
+   (`Volley`, `BAD`…).
+3. **Équité des salles Alliance** (`Équité salles Alliance`) : cumul des réceptions réalisées
+   (historique Phase 1 + conclusions Phase 2) et proposées par salle (`La Coutancière`, `Jean Jahan`,
+   `Olympie`), avec champs d'ajustement manuel (« Aj. »).
+
+---
+
+## 4. Moteur évolutif de planification (`regles-contraintes.js` & `moteur-planification.js`)
+
+Au chargement initial (ainsi qu'après réinitialisation ou import CSV), une **proposition de
+planification par défaut** est calculée automatiquement. Le solveur n'utilise **que**
+`La Coutancière` et `Jean Jahan` (jamais `Olympie` ni `Mazaire` automatiquement).
+
+Le solveur repose sur un registre déclaratif séparant :
+
+- **Contraintes dures** : `match_conclu_immuable` *(non forçable)*,
+  `equipe_porterie_jahan_uniquement` *(non forçable — `U11 Mixte Porterie` et plateaux reçus par Porterie jouent exclusivement à Jean Jahan)*,
+  `non_chevauchement_salle` *(non forçable — inclut les matchs conclus, forcés et proposés)*,
+  `indisponibilite_salle` *(non forçable)*,
+  `ecole_hand_hors_samedi_apres_midi` *(forçable avec commentaire — jamais d'École de hand planifiée automatiquement le samedi après-midi)*,
+  `salle_autorisee_collectif`,
+  `bornes_ouverture_salle` (samedi `13h30`–`21h00` dernier coup d'envoi, dimanche `10h00`–`17h00`
+  hors pause méridienne `11h30`–`13h00`),
+  `plage_categorie_distance`.
+- **Contraintes souples pondérées** : `preference_coutanciere` (poids `850` — favorise
+  systématiquement `La Coutancière` lorsqu'elle est disponible pour les collectifs hors Porterie),
+  `regroupement_seniors` (poids `260` — doublé `SF+SF`, `SM+SM` ou mixte `SF+SM`),
+  `equite_salles_alliance` (poids `180` — arbitre les débordements vers `Jean Jahan`),
+  `ordre_age_croissant` (poids `180` — du plus jeune au plus âgé `U11` → `U19`),
+  `preference_samedi` (poids `120`).
+
+Si un week-end déborde le dimanche à partir de `10h00` mais peut être résolu dès `09h00`,
+une **alerte de confirmation explicite** s'affiche avant d'appliquer un créneau à `09h00`.
+
+### Forçage commenté et libération préalable
+
+Le clic sur une cellule non conclue ouvre une modale affichant les **créneaux déjà occupés**
+dans la salle et le jour sélectionnés. **Tout forçage sur un créneau déjà pris (y compris par
+une proposition par défaut) est refusé** : il faut d'abord cliquer sur **Libérer ce créneau**.
+Pour toute autre contrainte forçable, un **commentaire justificatif** non vide est exigé,
+conservé lors des replanifications et exporté en **note de cellule Google Sheets**.
+
+---
+
+### Onglet Kifekoi (prévisualisation)
+
+L'onglet **Kifekoi**, après *Règles du moteur*, offre un sélecteur de week-end (et boutons
+Précédent / Suivant) qui prévisualise le kifekoi d'après la planification courante
+(conclus, proposés, forcés). Il réutilise `KifekoiRenderer` de Com Hebdo via
+`js/planification/kifekoi-previsualisation.js`. Les matchs sans jour ni horaire vont dans
+« Match non défini ».
+
+---
+
+## 5. Synchronisation bidirectionnelle Google Sheets & repli hors-ligne
+
+- **Même classeur que le kifekoi** (`GOOGLE_CONFIG.spreadsheetId`), jeton OAuth2 partagé avec
+  `GoogleSheets.authentifier()`.
+- **Onglet visuel `Calendrier 26-27`** : grille formatée avec couleurs ligne `48`, bordures
+  `SOLID_THICK` sur les matchs conclus, notes de cellules et légende complète en pied de tableau.
+- **Onglet technique `_Config_Planification`** *(masqué)* : configuration complète et décisions
+  sérialisées en JSON découpé en blocs `< 40 000` caractères.
+- **Repli hors-ligne** : sauvegarde automatique dans `localStorage`
+  (`super-chapelaine:planification:v1`) et boutons **Export JSON** / **Import JSON**.
+
+---
+
+## 6. Architecture des fichiers
+
+```text
+js/planification/
+├── config-defaut.js          ← 6 CSV par défaut, 25 colonnes, ligne 3, semaines, salles Phase 1
+├── modele-calendrier.js      ← Agrégation CSV, états, [V], distance km, bilan d'équité
+├── regles-contraintes.js     ← Registre déclaratif évolutif (dures / souples pondérées)
+├── moteur-planification.js   ← Solveur déterministe, alerte 09h00 dimanche, validation forçage
+├── kifekoi-previsualisation.js ← Aperçu kifekoi par week-end (réutilise KifekoiRenderer)
+├── rendu-calendrier.js       ← Rendu DOM matrice, légende ligne 48 et éditeurs
+├── sheets-planification.js   ← Sync bidirectionnelle Google Sheets + localStorage / JSON
+└── planification-app.js      ← Contrôleur UI #module-planification
+```

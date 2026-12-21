@@ -34,9 +34,145 @@
   <!-- ===== MENU MODULES (ONGLETS PRINCIPAUX) ===== -->
   <div class="menu-modules">
     <div class="menu-module active" data-module="com-hebdo">Com Hebdo</div>
+    <div class="menu-module" data-module="planification">Planification</div>
     <div class="menu-module" data-module="attestation">Attestations</div>
     <div class="menu-module" data-module="frais-km">Frais km</div>
     <div class="menu-module" data-module="assistance">Assistance</div>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- MODULE PLANIFICATION SAISONNIÈRE                              -->
+  <!-- ============================================================= -->
+  <div class="module-content hidden" id="module-planification">
+    <div class="container planif-container">
+
+      <!-- Barre d'actions principale -->
+      <div class="planif-toolbar">
+        <div class="planif-toolbar-group">
+          <button type="button" class="btn-generer planif-btn" id="planif-btn-proposer">
+            ⚡ Proposer les conclusions
+          </button>
+          <button type="button" class="planif-btn planif-btn--secondary" id="planif-btn-effacer-props">
+            Effacer propositions auto
+          </button>
+        </div>
+        <div class="planif-toolbar-group">
+          <button type="button" class="btn-sheets planif-btn" id="planif-btn-export-sheets">
+            Exporter vers Google Sheets
+          </button>
+          <button type="button" class="planif-btn planif-btn--sheets-load" id="planif-btn-charger-sheets">
+            Charger depuis Google Sheets
+          </button>
+        </div>
+        <div class="planif-toolbar-group">
+          <label class="planif-btn planif-btn--secondary" for="planif-csv-input">
+            📂 Importer CSV
+            <input type="file" id="planif-csv-input" accept=".csv,.txt" multiple hidden>
+          </label>
+          <button type="button" class="planif-btn planif-btn--secondary" id="planif-btn-export-json">
+            Export JSON
+          </button>
+          <label class="planif-btn planif-btn--secondary" for="planif-json-input">
+            Import JSON
+            <input type="file" id="planif-json-input" accept=".json" hidden>
+          </label>
+          <button type="button" class="planif-btn planif-btn--danger" id="planif-btn-reset" title="Revenir à la configuration initiale 2026-2027">
+            Réinitialiser
+          </button>
+        </div>
+      </div>
+
+      <!-- Bandeau de statut & métriques -->
+      <div class="planif-stats-row" id="planif-stats"></div>
+      <div class="planif-statut-sync hidden" id="planif-statut-sync" role="status"></div>
+      <div class="planif-alerte-9h hidden" id="planif-alerte-9h" role="alert"></div>
+
+      <!-- Sous-onglets du module Planification -->
+      <div class="sub-tabs planif-sub-tabs">
+        <div class="sub-tab planif-tab active" data-planif-tab="calendrier">Calendrier saisonnier</div>
+        <div class="sub-tab planif-tab" data-planif-tab="equite">Équité salles Alliance</div>
+        <div class="sub-tab planif-tab" data-planif-tab="ligne3">Configuration Ligne 3</div>
+        <div class="sub-tab planif-tab" data-planif-tab="weekends">Week-ends &amp; Salles</div>
+        <div class="sub-tab planif-tab" data-planif-tab="regles">Règles du moteur</div>
+        <div class="sub-tab planif-tab" data-planif-tab="kifekoi">Kifekoi</div>
+      </div>
+
+      <!-- VUE 1 : CALENDRIER SAISONNIER -->
+      <div class="planif-panel" id="planif-panel-calendrier">
+        <div class="planif-filtres">
+          <label class="planif-filtre-item">
+            Phase
+            <select id="planif-filtre-phase">
+              <option value="toutes" selected>Toute la saison (2026-2027)</option>
+              <option value="1">Phase 1 (Sep–Déc 2026)</option>
+              <option value="2">Phase 2 (Jan–Juin 2027)</option>
+            </select>
+          </label>
+          <label class="planif-filtre-item">
+            Afficher
+            <select id="planif-filtre-statut">
+              <option value="tous" selected>Tous les matchs</option>
+              <option value="domicile">Domicile uniquement</option>
+              <option value="aPlanifier">À conclure / Proposés / Forcés</option>
+              <option value="conclu">Conclus uniquement</option>
+            </select>
+          </label>
+          <span class="planif-filtre-aide">
+            Cliquez sur une cellule pour inspecter/forcer (commentaire obligatoire), sur la ligne 3 pour éditer la catégorie, ou sur une semaine pour configurer coupes/reports et indisponibilités.
+          </span>
+        </div>
+        <div class="planif-matrice-wrap" id="planif-matrice-wrap">
+          <div class="empty-state">Chargement du jeu de données par défaut (2026-12-21_export-*.csv)…</div>
+        </div>
+        <div class="planif-legende-wrap" id="planif-legende"></div>
+      </div>
+
+      <!-- VUE 2 : ÉQUITÉ SALLES ALLIANCE -->
+      <div class="planif-panel hidden" id="planif-panel-equite">
+        <div id="planif-equite-contenu"></div>
+      </div>
+
+      <!-- VUE 3 : CONFIGURATION LIGNE 3 -->
+      <div class="planif-panel hidden" id="planif-panel-ligne3">
+        <div id="planif-ligne3-contenu"></div>
+      </div>
+
+      <!-- VUE 4 : WEEK-ENDS & INDISPONIBILITÉS SALLES -->
+      <div class="planif-panel hidden" id="planif-panel-weekends">
+        <div id="planif-weekends-contenu"></div>
+      </div>
+
+      <!-- VUE 5 : RÈGLES ÉVOLUTIVES DU MOTEUR -->
+      <div class="planif-panel hidden" id="planif-panel-regles">
+        <div id="planif-regles-contenu"></div>
+      </div>
+
+      <!-- VUE 6 : PRÉVISUALISATION KIFEKOI -->
+      <div class="planif-panel hidden" id="planif-panel-kifekoi">
+        <div class="planif-filtres">
+          <button type="button" class="planif-btn planif-btn--secondary" id="planif-kifekoi-prec">◀ Précédent</button>
+          <label class="planif-filtre-item">
+            Week-end
+            <select id="planif-kifekoi-semaine"></select>
+          </label>
+          <button type="button" class="planif-btn planif-btn--secondary" id="planif-kifekoi-suiv">Suivant ▶</button>
+          <span class="planif-filtre-aide" id="planif-kifekoi-resume"></span>
+        </div>
+        <div id="planif-kifekoi-contenu"></div>
+      </div>
+
+    </div>
+
+    <!-- Modale de détail / planification manuelle / forçage commenté -->
+    <div class="planif-modale-overlay hidden" id="planif-modale" role="dialog" aria-modal="true" aria-labelledby="planif-modale-titre">
+      <div class="planif-modale-card">
+        <div class="planif-modale-header">
+          <h3 id="planif-modale-titre">Détail de la rencontre</h3>
+          <button type="button" class="alert-close" id="planif-modale-fermer" aria-label="Fermer">✕</button>
+        </div>
+        <div class="planif-modale-body" id="planif-modale-body"></div>
+      </div>
+    </div>
   </div>
 
   <!-- ============================================================= -->

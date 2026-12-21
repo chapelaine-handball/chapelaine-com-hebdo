@@ -5,6 +5,7 @@
 
 import { initialiserAttestation } from './attestation/attestation-app.js';
 import { initialiserComHebdo } from './com-hebdo/com-hebdo-app.js';
+import { initialiserPlanification } from './planification/planification-app.js';
 import { initialiserFraisKm } from './frais-km/frais-km-app.js';
 
 /**
@@ -35,5 +36,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // Initialiser les modules actifs
   initialiserAttestation();
   initialiserComHebdo();
+  initialiserPlanification();
   initialiserFraisKm();
 });

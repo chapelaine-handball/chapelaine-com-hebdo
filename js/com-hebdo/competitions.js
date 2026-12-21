@@ -38,6 +38,24 @@ export const POULES = {
   'M624430071': 'U19M-1',   // u19m-44 / HONNEUR A - POULE 4
   'M624430061': 'U19M-2',   // u19m-44 / HONNEUR A - POULE 3        (Alliance Erdre et Gesvres)
 
+  // Phase 2 (2026/2027) — Jeunes
+  'F624470042': 'U11F-1',        // u11f-44 / U11F D4
+  'Z624470032': 'U11M-1',        // u11 mixte - 44 / U11M D3
+  'Z624470072': 'U11M-2',        // u11 mixte - 44 / U11M D7
+  'Z624470062': 'U11M-Porterie', // u11 mixte - 44 / U11M D6
+  'M624465082': 'U12M-1',        // u12m-44 / U12M D9
+  'M624465102': 'U12M-2',        // u12m-44 / U12M D11
+  'F624460052': 'U13F-1',        // u13f-44 / U13F D6                    (Chapelaine)
+  'F624460012': 'U13F-2',        // u13f-44 / U13F D2                    (Porterie)
+  'M624455002': 'U14M-1',        // u14m-44 / U14M D1
+  'M624455092': 'U14M-2',        // u14m-44 / U14M D10
+  'F624450012': 'U15F-1',        // u15f-44 / U15F D2                    (Chapelaine)
+  'F624450022': 'U15F-2',        // u15f-44 / U15F D3                    (Porterie)
+  'M624445042': 'U16M-1',        // u16m-44 / U16M D5                    (Chapelaine)
+  'M624445052': 'U16M-2',        // u16m-44 / U16M D6                    (Porterie)
+  'M624430022': 'U19M-1',        // u19m-44 / U19M D3                    (Chapelaine)
+  'M624430052': 'U19M-2',        // u19m-44 / U19M D6                    (Alliance Erdre et Gesvres)
+
   // Amicales
   'F62440004A': 'TP-F',     // amicale h7 féminine : comite 44 / Trophée Patrick Féminin
 
@@ -48,6 +66,11 @@ export const POULES = {
   'M624402041': 'SM-4',     // 3dtm-44 / 3DTM - POULE 5
   'F62000200G': 'SF-1',     // hfpl ; honneur feminine regionale / POULE A
   'F62000301G': 'SF-2',     // d1fpl ; division 1 feminine territoriale / POULE B
+
+  // Phase 2 (2026/2027) — Séniors
+  'M624400032': 'SM-2',     // 1dtm-44 / 1DTM - POULE BASSE B       (Alliance Erdre et Gesvres)
+  'M624401002': 'SM-3',     // 2dtm-44 / 2DTM - POULE HAUTE A
+  'M624402022': 'SM-4',     // 3dtm-44 / 3DTM - POULE BASSE A
 };
 
 /**
@@ -58,6 +81,10 @@ export const POULES = {
  * numéro de club (parClub) ou fragment de nom d'équipe (parNom).
  */
 export const COUPES = [
+  // École de hand 44
+  { motif: /ecole\s+de\s+hand\s+feminine/, nom: 'Ecole-F' },
+  { motif: /ecole\s+de\s+hand\s+mixte/, nom: 'Ecole-M' },
+
   // Coupes Jeunes 44
   { motif: /coupe\s+u13f\b/, nom: 'U13F-1' },
   { motif: /coupe\s+u14m\b/, nom: 'U14M-1' },

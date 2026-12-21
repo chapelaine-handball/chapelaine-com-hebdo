@@ -25,6 +25,10 @@ const TITRE_EXTERIEUR_NON_DEFINI = 'Extérieur — à définir';
 
 export const GoogleSheets = {
 
+  getJetonActif() {
+    return accessToken;
+  },
+
   authentifier() {
     return new Promise((resolve, reject) => {
       if (accessToken) { resolve(accessToken); return; }
