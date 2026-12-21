@@ -13,6 +13,14 @@ L'utilisateur SHALL pouvoir inverser le créneau (salle, jour et horaire de coup
 - **WHEN** l'utilisateur clique sur une ligne de l'onglet `Kifekoi`
 - **THEN** la modale de modification et d'inversion du match s'ouvre et l'aperçu est actualisé après enregistrement
 
+#### Scenario: Suppression d'un forçage
+- **WHEN** l'utilisateur décoche la case de forçage d'un match forcé et enregistre
+- **THEN** la décision forcée est supprimée et le match est replanifié automatiquement
+
+#### Scenario: Commentaires non exportés vers Google Sheets
+- **WHEN** le calendrier est exporté vers l'onglet `Calendrier 26-27`
+- **THEN** les commentaires de forçage et d'inversion ne figurent pas dans les notes de cellule
+
 #### Scenario: Inversion bloquée par une contrainte non forçable
 - **WHEN** l'échange placerait une équipe Porterie ailleurs qu'à `Jean Jahan`
 - **THEN** l'inversion est refusée et aucun des deux matchs n'est modifié

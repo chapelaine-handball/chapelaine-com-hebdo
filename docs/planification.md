@@ -89,7 +89,8 @@ Le clic sur une cellule non conclue ouvre une modale affichant les **créneaux d
 dans la salle et le jour sélectionnés. **Tout forçage sur un créneau déjà pris (y compris par
 une proposition par défaut) est refusé** : il faut d'abord cliquer sur **Libérer ce créneau**.
 Pour toute autre contrainte forçable, un **commentaire justificatif** non vide est exigé,
-conservé lors des replanifications et exporté en **note de cellule Google Sheets**.
+conservé lors des replanifications (stocké dans `_Config_Planification`, jamais exporté en note de la grille Google Sheets).
+Décocher « Forcer » sur un match forcé supprime le forçage et le replanifie automatiquement.
 
 ---
 

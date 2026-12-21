@@ -12,6 +12,8 @@ Après la proposition automatique, l'utilisateur doit souvent échanger les cré
 - Un match conclu n'est jamais inversable.
 - Rendre les lignes de l'onglet `Kifekoi` cliquables pour ouvrir cette même modale (modification, forçage et inversion) directement depuis la vue kifekoi.
 
+- Corriger trois anomalies : commentaires de forçage/inversion exportés à tort en notes Google Sheets, impossibilité de supprimer un forçage en décochant la case, et historique Olympie masqué (« — ») dans le tableau d'équité pour les collectifs dont Olympie n'est plus une salle automatique (ex. `U19M-2`).
+
 ## Capacités
 
 ### Nouvelles capacités

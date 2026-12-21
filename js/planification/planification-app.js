@@ -476,7 +476,7 @@ function ouvrirModaleCellule(cle) {
       <div id="planif-modale-occupes" class="planif-modale-occupes"></div>
       <label class="planif-check planif-check--block">
         <input type="checkbox" id="planif-modale-forcer" ${evt.statut === 'force' ? 'checked' : ''}>
-        <span>Forcer / verrouiller ce créneau (un créneau déjà pris doit d'abord être libéré)</span>
+        <span>Forcer / verrouiller ce créneau (un créneau déjà pris doit d'abord être libéré). Décochez pour supprimer le forçage.</span>
       </label>
       <label class="fkm-field">Commentaire justificatif (obligatoire si forçage ou contrainte violée)
         <textarea id="planif-modale-commentaire" rows="3" placeholder="Ex. Accord de l'adversaire pour jouer à 14h le dimanche…">${echapperHtml(evt.commentaire || '')}</textarea>
@@ -546,6 +546,18 @@ function ouvrirModaleCellule(cle) {
   document.getElementById('planif-modale-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const errEl = document.getElementById('planif-modale-erreur');
+
+    // Case décochée sur un match forcé : suppression du forçage, retour à la planification automatique
+    if (evt.statut === 'force' && !document.getElementById('planif-modale-forcer').checked) {
+      delete etat.config.decisions[cle];
+      delete etat.config.propositions[cle];
+      if (etat.config.liberesManuellement) delete etat.config.liberesManuellement[cle];
+      modale.classList.add('hidden');
+      lancerPlanificationAuto({ conserverLiberes: true, respecterLiberes: true });
+      afficherStatut(`Forçage supprimé pour ${evt.idColonne} (${evt.semaine}) : match replanifié automatiquement.`, 'info');
+      return;
+    }
+
     const evtsSemaine = etat.modele.evenements.filter((x) => x.semaine === evt.semaine);
     const res = validerEtCreerForcage(
       evt,

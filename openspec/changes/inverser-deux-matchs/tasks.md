@@ -8,6 +8,8 @@
 
 - [x] 2.2 Rendre les lignes de l'aperçu `Kifekoi` cliquables (`data-cle`) pour ouvrir la modale de modification/inversion.
 
+- [x] 2.3 Correctifs : suppression d'un forçage par décochage, notes de forçage non exportées, historique Olympie affiché dans l'équité.
+
 ## 3. Documentation et validation
 
 - [x] 3.1 Documenter l'inversion dans `docs/planification.md`.
