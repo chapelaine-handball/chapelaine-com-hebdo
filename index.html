@@ -90,11 +90,13 @@
       <!-- Sous-onglets du module Planification -->
       <div class="sub-tabs planif-sub-tabs">
         <div class="sub-tab planif-tab active" data-planif-tab="calendrier">Calendrier saisonnier</div>
-        <div class="sub-tab planif-tab" data-planif-tab="equite">Équité salles Alliance</div>
-        <div class="sub-tab planif-tab" data-planif-tab="ligne3">Configuration Ligne 3</div>
+        <div class="sub-tab planif-tab" data-planif-tab="equite">Équilibrage</div>
+        <div class="sub-tab planif-tab" data-planif-tab="ligne3">Contraintes</div>
         <div class="sub-tab planif-tab" data-planif-tab="weekends">Week-ends &amp; Salles</div>
         <div class="sub-tab planif-tab" data-planif-tab="regles">Règles du moteur</div>
         <div class="sub-tab planif-tab" data-planif-tab="kifekoi">Kifekoi</div>
+        <div class="sub-tab planif-tab" data-planif-tab="conclusions-laurent">Conclusions Laurent</div>
+        <div class="sub-tab planif-tab" data-planif-tab="conclusions-christophe">Conclusions Christophe</div>
       </div>
 
       <!-- VUE 1 : CALENDRIER SAISONNIER -->
@@ -118,7 +120,7 @@
             </select>
           </label>
           <span class="planif-filtre-aide">
-            Cliquez sur une cellule pour inspecter/forcer (commentaire obligatoire), sur la ligne 3 pour éditer la catégorie, ou sur une semaine pour configurer coupes/reports et indisponibilités.
+            Cliquez sur une cellule pour inspecter/forcer (commentaire obligatoire), sur la ligne 3 pour éditer les contraintes de la catégorie, ou sur une semaine pour configurer coupes/reports et indisponibilités.
           </span>
         </div>
         <div class="planif-matrice-wrap" id="planif-matrice-wrap">
@@ -127,12 +129,12 @@
         <div class="planif-legende-wrap" id="planif-legende"></div>
       </div>
 
-      <!-- VUE 2 : ÉQUITÉ SALLES ALLIANCE -->
+      <!-- VUE 2 : ÉQUILIBRAGE -->
       <div class="planif-panel hidden" id="planif-panel-equite">
         <div id="planif-equite-contenu"></div>
       </div>
 
-      <!-- VUE 3 : CONFIGURATION LIGNE 3 -->
+      <!-- VUE 3 : CONTRAINTES -->
       <div class="planif-panel hidden" id="planif-panel-ligne3">
         <div id="planif-ligne3-contenu"></div>
       </div>
@@ -160,6 +162,16 @@
           <span class="planif-filtre-aide">Cliquez sur une ligne pour modifier le créneau ou inverser avec un autre match.</span>
         </div>
         <div id="planif-kifekoi-contenu"></div>
+      </div>
+
+      <!-- VUE 7 : CONCLUSIONS LAURENT -->
+      <div class="planif-panel hidden" id="planif-panel-conclusions-laurent">
+        <div id="planif-conclusions-laurent-contenu"></div>
+      </div>
+
+      <!-- VUE 8 : CONCLUSIONS CHRISTOPHE -->
+      <div class="planif-panel hidden" id="planif-panel-conclusions-christophe">
+        <div id="planif-conclusions-christophe-contenu"></div>
       </div>
 
     </div>

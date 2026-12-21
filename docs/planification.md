@@ -43,16 +43,18 @@ et `programme`.
 
 ## 3. Configuration éditable
 
-1. **Ligne 3 par catégorie / collectif** (`Configuration Ligne 3`) : division, taille de ballon,
+1. **Ligne 3 par catégorie / collectif** (`Contraintes`) : division, taille de ballon,
    format de jeu, durée d'occupation salle, plages horaires samedi et dimanche, salles partenaires
    autorisées et tranches kilométriques (`<= 50 km`, `50–120 km`, `> 120 km`).
 2. **Week-ends spéciaux & indisponibilités** (`Week-ends & Salles`) : code journée (`J1`–`J10`,
    `R`, `C/R`, `C*/R`, `FINALE 44`), vacances scolaires, autorisation `09h00` le dimanche,
    surcharges par collectif (ex. lignes `33`, `37` et `38`) et créneaux d'indisponibilité de salle
    (`Volley`, `BAD`…).
-3. **Équité des salles Alliance** (`Équité salles Alliance`) : cumul des réceptions réalisées
+3. **Équilibrage** (`Équilibrage`) : cumul des réceptions réalisées
    (historique Phase 1 + conclusions Phase 2) et proposées par salle (`La Coutancière`, `Jean Jahan`,
-   `Olympie`), avec champs d'ajustement manuel (« Aj. »).
+   `Olympie`), avec champs d'ajustement manuel (« Aj. »), et deux colonnes dédiées affichées pour
+   chacune des 25 équipes : **Dimanche à domicile** (avec le détail réel + proposé) et
+   **Dimanche à l'extérieur** (hors reports).
 
 ---
 
@@ -109,6 +111,16 @@ Précédent / Suivant) qui prévisualise le kifekoi d'après la planification co
 `js/planification/kifekoi-previsualisation.js`. Les matchs sans jour ni horaire vont dans
 « Match non défini ». Un clic sur une ligne ouvre la même modale que la matrice :
 modification / forçage commenté et inversion avec un autre match, depuis la vue kifekoi.
+
+### Onglets Conclusions Laurent et Conclusions Christophe
+
+Deux onglets dédiés listent chronologiquement les matchs à domicile à suivre (avec filtres
+par statut, semaine et collectif, et clic sur une ligne pour ouvrir la modale) :
+
+- **Conclusions Laurent** : tous les matchs à domicile prévus à `La Coutancière`, **hors équipes
+  portées par Treillières** (`SM-2` et `U19M-2` / club GestHand `6244085`).
+- **Conclusions Christophe** : tous les matchs à domicile prévus à `Jean Jahan` (tous collectifs
+  confondus).
 
 ---
 

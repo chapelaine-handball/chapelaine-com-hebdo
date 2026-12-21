@@ -8,7 +8,13 @@ import {
   SALLES_PARTENAIRES_DEFAUT,
   formaterTexteLigne3,
 } from './config-defaut.js';
-import { formaterTexteCellule, resoudreStyleCellule } from './modele-calendrier.js';
+import { calculerDatesWeekEnd } from './kifekoi-previsualisation.js';
+import {
+  formaterHoraireCourt,
+  formaterTexteCellule,
+  horaireVersMinutes,
+  resoudreStyleCellule,
+} from './modele-calendrier.js';
 import { creerRegistreContraintesDefaut } from './regles-contraintes.js';
 
 /**
@@ -70,7 +76,7 @@ export function rendreMatriceHtml(modele, config, filtres) {
 
   const dateJour = new Date().toLocaleDateString('fr-FR');
   const ligne2Cells = colonnes.map((col) => `
-    <th class="planif-th-col" style="background:${col.couleurEntete};color:${col.texteEnteteNoir ? '#000000' : '#FFFFFF'}" data-action-col="${echapperHtml(col.id)}" title="Cliquer pour configurer la ligne 3 de ${echapperHtml(col.id)}">
+    <th class="planif-th-col" style="background:${col.couleurEntete};color:${col.texteEnteteNoir ? '#000000' : '#FFFFFF'}" data-action-col="${echapperHtml(col.id)}" title="Cliquer pour configurer les contraintes de ${echapperHtml(col.id)}">
       ${echapperHtml(col.libelle).replace(/\n/g, '<br>')}
     </th>
   `).join('');
@@ -79,7 +85,7 @@ export function rendreMatriceHtml(modele, config, filtres) {
     const texte = formaterTexteLigne3(col.ligne3);
     const aKm = (col.ligne3?.tranchesKm || []).length > 0;
     return `
-      <th class="planif-th-l3" data-action-col="${echapperHtml(col.id)}" title="Cliquer pour éditer les contraintes Ligne 3 de ${echapperHtml(col.id)}">
+      <th class="planif-th-l3" data-action-col="${echapperHtml(col.id)}" title="Cliquer pour configurer les contraintes de ${echapperHtml(col.id)}">
         <div class="planif-l3-texte">${echapperHtml(texte).replace(/\n/g, '<br>')}</div>
         ${aKm ? '<span class="planif-badge-note" title="Tranches kilométriques configurées">km</span>' : ''}
       </th>
@@ -254,22 +260,38 @@ export function rendreEquiteHtml(modele, config) {
       `;
     };
 
+    const d = b.dimanche || {
+      domicileRealise: 0,
+      domicilePropose: 0,
+      domicile: 0,
+      exterieur: 0,
+      total: 0,
+    };
+    const celluleEcart = b.estAlliance && b.sallesAutorisees.length > 1
+      ? `<td><span class="planif-ecart ${classeEcart}">Δ ${ecart}</span></td>`
+      : '<td class="planif-eq-na">—</td>';
+
     return `
       <tr>
         <td><strong>${echapperHtml(b.idColonne)}</strong><br><small>${echapperHtml(b.libelle)}</small></td>
         ${celluleSalle('coutanciere')}
         ${celluleSalle('jahan')}
         ${celluleSalle('olympie')}
-        <td><span class="planif-ecart ${classeEcart}">Δ ${ecart}</span></td>
+        ${celluleEcart}
+        <td>
+          <strong>${d.domicile}</strong>
+          <span class="planif-eq-detail">(${d.domicileRealise} réel + ${d.domicilePropose} prop.)</span>
+        </td>
+        <td><strong>${d.exterieur}</strong></td>
       </tr>
     `;
   }).join('');
 
   return `
     <div class="fkm-card">
-      <div class="section-title">Répartition des salles partenaires par collectif Alliance</div>
+      <div class="section-title">Équilibrage des salles et des matchs du dimanche par équipe</div>
       <p class="planif-desc">
-        Le moteur oriente prioritairement chaque match à domicile non conclu vers la salle autorisée la moins utilisée par ce collectif (Phase 1 réalisée + conclusions Phase 2 + propositions). Vous pouvez corriger l'historique via les champs d'ajustement (« Aj. »).
+        Répartition des réceptions par salle (Phase 1 réalisée + conclusions Phase 2 + propositions, ajustable via « Aj. ») et nombre de matchs le dimanche pour chaque équipe.
       </p>
       <div class="planif-table-scroll">
         <table class="planif-data-table">
@@ -279,7 +301,9 @@ export function rendreEquiteHtml(modele, config) {
               <th>La Coutancière</th>
               <th>Jean Jahan</th>
               <th>Olympie</th>
-              <th>Écart max</th>
+              <th>Écart salles</th>
+              <th>Dimanche à domicile</th>
+              <th>Dimanche à l'extérieur</th>
             </tr>
           </thead>
           <tbody>${lignes}</tbody>
@@ -331,7 +355,7 @@ export function rendreEditeurLigne3Html(config, idSelectionne) {
   return `
     <div class="fkm-card">
       <div class="planif-editeur-header">
-        <div class="section-title">Configuration Ligne 3 par catégorie / collectif</div>
+        <div class="section-title">Contraintes par catégorie / collectif (Ligne 3)</div>
         <select id="planif-l3-select">${optionsCols}</select>
       </div>
       <div class="planif-form-grid">
@@ -527,6 +551,196 @@ export function rendreEditeurReglesHtml(config) {
           <tbody>${lignes}</tbody>
         </table>
       </div>
+    </div>
+  `;
+}
+
+const LIBELLES_CLUB_PORTEUR = {
+  chapelaine: 'La Chapelaine',
+  porterie: 'Porterie',
+  treillieres: 'Treillières',
+};
+
+/**
+ * Filtre et trie chronologiquement les matchs à domicile pour une vue de conclusions.
+ * - 'laurent' : La Coutancière, hors équipes portées par Treillières (SM-2, U19M-2 / 6244085).
+ * - 'christophe' : tous les matchs à Jean Jahan.
+ * @param {Object} modele
+ * @param {'laurent'|'christophe'} typeVue
+ * @param {{ statut?: string, semaine?: string, collectif?: string }} [filtres]
+ * @returns {Array<Object>}
+ */
+export function filtrerMatchsConclusions(modele, typeVue, filtres = {}) {
+  const ordreJour = (j) => (j === 'samedi' ? 0 : j === 'dimanche' ? 1 : 2);
+  return (modele?.evenements || [])
+    .filter((e) => {
+      if (!e.estDomicile || e.statut === 'report') return false;
+      if (typeVue === 'laurent') {
+        if (e.salleEffectif !== 'coutanciere' || e.estPorteParTreillieres) return false;
+      } else if (typeVue === 'christophe') {
+        if (e.salleEffectif !== 'jahan') return false;
+      } else {
+        return false;
+      }
+      if (filtres.statut === 'aConclure' && e.statut !== 'propose' && e.statut !== 'force') {
+        return false;
+      }
+      if (filtres.statut === 'conclu' && e.statut !== 'conclu') {
+        return false;
+      }
+      if (filtres.semaine && e.semaine !== filtres.semaine) return false;
+      if (filtres.collectif && e.idColonne !== filtres.collectif) return false;
+      return true;
+    })
+    .sort((a, b) => {
+      if (a.semaine !== b.semaine) return a.semaine.localeCompare(b.semaine);
+      const dj = ordreJour(a.jourSemaine) - ordreJour(b.jourSemaine);
+      if (dj !== 0) return dj;
+      const dh = (horaireVersMinutes(a.horaireEffectif) ?? 9999) - (horaireVersMinutes(b.horaireEffectif) ?? 9999);
+      if (dh !== 0) return dh;
+      return a.idColonne.localeCompare(b.idColonne);
+    });
+}
+
+function formaterDateMatchConclusion(evt) {
+  if (evt.dateExistante) return evt.dateExistante;
+  const dates = calculerDatesWeekEnd(evt.semaine);
+  const date = evt.jourSemaine === 'samedi'
+    ? dates?.samedi
+    : evt.jourSemaine === 'dimanche'
+      ? dates?.dimanche
+      : null;
+  if (!date) return evt.jourSemaine || '—';
+  const jour = evt.jourSemaine === 'dimanche' ? 'Dim.' : 'Sam.';
+  const jj = String(date.getUTCDate()).padStart(2, '0');
+  const mm = String(date.getUTCMonth() + 1).padStart(2, '0');
+  return `${jour} ${jj}/${mm}`;
+}
+
+/**
+ * Rendu d'une vue de suivi des conclusions (Laurent ou Christophe).
+ * @param {Object} modele
+ * @param {Object} config
+ * @param {'laurent'|'christophe'} typeVue
+ * @param {{ statut?: string, semaine?: string, collectif?: string }} [filtres]
+ * @returns {string}
+ */
+export function rendreConclusionsHtml(modele, config, typeVue, filtres = {}) {
+  const titre = typeVue === 'laurent'
+    ? 'Conclusions Laurent — La Coutancière (hors équipes portées par Treillières)'
+    : 'Conclusions Christophe — Jean Jahan';
+  const description = typeVue === 'laurent'
+    ? 'Tous les matchs à domicile prévus à La Coutancière, à l\'exclusion des collectifs portés par Treillières (SM-2, U19M-2 / club 6244085). Cliquez sur une ligne pour modifier ou forcer le créneau.'
+    : 'Tous les matchs à domicile prévus à Jean Jahan (tous collectifs confondus). Cliquez sur une ligne pour modifier ou forcer le créneau.';
+
+  const tous = filtrerMatchsConclusions(modele, typeVue);
+  const filtresActifs = {
+    statut: filtres.statut || 'tous',
+    semaine: filtres.semaine || '',
+    collectif: filtres.collectif || '',
+  };
+  const affiches = filtrerMatchsConclusions(modele, typeVue, filtresActifs);
+
+  const nbAConclure = tous.filter((e) => e.statut === 'propose' || e.statut === 'force').length;
+  const nbConclus = tous.filter((e) => e.statut === 'conclu').length;
+
+  const semainesMap = new Map((config?.semaines || []).map((s) => [s.semaine, s]));
+  const semainesDispos = [...new Set(tous.map((e) => e.semaine))].sort();
+  const optionsSemaines = semainesDispos.map((sem) => {
+    const info = semainesMap.get(sem);
+    const lib = info ? `${info.libelle.replace(/\n/g, ' ')} (${sem})` : sem;
+    return `<option value="${echapperHtml(sem)}" ${filtresActifs.semaine === sem ? 'selected' : ''}>${echapperHtml(lib)}</option>`;
+  }).join('');
+
+  const collectifsDispos = [...new Set(tous.map((e) => e.idColonne))].sort();
+  const optionsCollectifs = collectifsDispos.map((id) => `
+    <option value="${echapperHtml(id)}" ${filtresActifs.collectif === id ? 'selected' : ''}>${echapperHtml(id)}</option>
+  `).join('');
+
+  const lignes = affiches.map((evt) => {
+    const infoSem = semainesMap.get(evt.semaine);
+    const libSem = infoSem ? infoSem.libelle.replace(/\n/g, ' ') : evt.semaine;
+    const dateTxt = formaterDateMatchConclusion(evt);
+    const classeDate = evt.jourSemaine === 'dimanche' ? ' class="planif-dimanche-txt"' : '';
+    const horaire = evt.horaireEffectif ? formaterHoraireCourt(evt.horaireEffectif) : '—';
+    const porteur = LIBELLES_CLUB_PORTEUR[evt.clubPorteur] || evt.clubPorteur || '—';
+    const codes = (evt.codesRenc || []).join(', ') || '—';
+    const adversaire = `${evt.maillotVert ? '[V] ' : ''}${evt.adversaire}`;
+    const libStatut = evt.statut === 'conclu'
+      ? 'Conclu 🔒'
+      : evt.statut === 'force'
+        ? 'Forcé'
+        : 'Proposé';
+    const note = evt.commentaire ? ' <span title="Commentaire / note">💬</span>' : '';
+
+    return `
+      <tr data-action-cell="${echapperHtml(evt.cle)}">
+        <td><strong>${echapperHtml(libSem)}</strong><br><small>${echapperHtml(evt.semaine)}</small></td>
+        <td${classeDate}>${echapperHtml(dateTxt)}</td>
+        <td><strong>${echapperHtml(horaire)}</strong></td>
+        <td><strong>${echapperHtml(evt.idColonne)}</strong></td>
+        <td>${echapperHtml(porteur)}</td>
+        <td><small>${echapperHtml(codes)}</small></td>
+        <td>${echapperHtml(adversaire)}</td>
+        <td><span class="planif-statut-badge planif-statut-badge--${echapperHtml(evt.statut)}">${libStatut}</span>${note}</td>
+      </tr>
+    `;
+  }).join('');
+
+  const contenuTable = affiches.length > 0
+    ? `
+      <div class="planif-table-scroll">
+        <table class="planif-data-table planif-conclusions-table">
+          <thead>
+            <tr>
+              <th>Semaine</th>
+              <th>Date</th>
+              <th>Horaire</th>
+              <th>Collectif</th>
+              <th>Club porteur</th>
+              <th>Code renc.</th>
+              <th>Adversaire</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>${lignes}</tbody>
+        </table>
+      </div>
+    `
+    : '<div class="empty-state">Aucun match ne correspond aux filtres sélectionnés.</div>';
+
+  return `
+    <div class="fkm-card">
+      <div class="section-title">${echapperHtml(titre)}</div>
+      <p class="planif-desc">${echapperHtml(description)}</p>
+      <div class="planif-filtres">
+        <label class="planif-filtre-item">
+          Statut
+          <select data-concl-filtre="statut">
+            <option value="tous" ${filtresActifs.statut === 'tous' ? 'selected' : ''}>Tous</option>
+            <option value="aConclure" ${filtresActifs.statut === 'aConclure' ? 'selected' : ''}>À conclure (proposés / forcés)</option>
+            <option value="conclu" ${filtresActifs.statut === 'conclu' ? 'selected' : ''}>Conclus</option>
+          </select>
+        </label>
+        <label class="planif-filtre-item">
+          Semaine
+          <select data-concl-filtre="semaine">
+            <option value="">Toutes</option>
+            ${optionsSemaines}
+          </select>
+        </label>
+        <label class="planif-filtre-item">
+          Collectif
+          <select data-concl-filtre="collectif">
+            <option value="">Tous</option>
+            ${optionsCollectifs}
+          </select>
+        </label>
+        <span class="planif-filtre-aide">
+          ${affiches.length} / ${tous.length} match(s) · ${nbAConclure} à conclure · ${nbConclus} conclu(s)
+        </span>
+      </div>
+      ${contenuTable}
     </div>
   `;
 }
