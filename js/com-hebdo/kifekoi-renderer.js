@@ -122,6 +122,8 @@ export const KifekoiRenderer = {
 
   creerLigne(match, estDomicile) {
     const tr = document.createElement('tr');
+    // Identifiant optionnel (utilisé par la prévisualisation du module Planification)
+    if (match.cle) tr.dataset.cle = match.cle;
 
     const cellules = estDomicile ? [
       `<span class="time-badge">${match.horaire}</span>`,

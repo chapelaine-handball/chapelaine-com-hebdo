@@ -9,6 +9,10 @@ L'utilisateur SHALL pouvoir inverser le créneau (salle, jour et horaire de coup
 - **WHEN** le match A est à `La Coutancière` samedi `15h00`, le match B à `Jean Jahan` dimanche `10h00`, et que l'échange respecte les contraintes
 - **THEN** A prend `Jean Jahan` dimanche `10h00`, B prend `La Coutancière` samedi `15h00` et devient une décision forcée commentée `Inversion avec …`
 
+#### Scenario: Modification et inversion depuis la vue kifekoi
+- **WHEN** l'utilisateur clique sur une ligne de l'onglet `Kifekoi`
+- **THEN** la modale de modification et d'inversion du match s'ouvre et l'aperçu est actualisé après enregistrement
+
 #### Scenario: Inversion bloquée par une contrainte non forçable
 - **WHEN** l'échange placerait une équipe Porterie ailleurs qu'à `Jean Jahan`
 - **THEN** l'inversion est refusée et aucun des deux matchs n'est modifié

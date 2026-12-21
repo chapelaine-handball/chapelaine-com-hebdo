@@ -6,6 +6,8 @@
 
 - [x] 2.1 Ajouter la section d'inversion dans la modale de `js/planification/planification-app.js`.
 
+- [x] 2.2 Rendre les lignes de l'aperçu `Kifekoi` cliquables (`data-cle`) pour ouvrir la modale de modification/inversion.
+
 ## 3. Documentation et validation
 
 - [x] 3.1 Documenter l'inversion dans `docs/planification.md`.

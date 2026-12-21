@@ -106,7 +106,8 @@ L'onglet **Kifekoi**, après *Règles du moteur*, offre un sélecteur de week-en
 Précédent / Suivant) qui prévisualise le kifekoi d'après la planification courante
 (conclus, proposés, forcés). Il réutilise `KifekoiRenderer` de Com Hebdo via
 `js/planification/kifekoi-previsualisation.js`. Les matchs sans jour ni horaire vont dans
-« Match non défini ».
+« Match non défini ». Un clic sur une ligne ouvre la même modale que la matrice :
+modification / forçage commenté et inversion avec un autre match, depuis la vue kifekoi.
 
 ---
 

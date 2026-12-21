@@ -15,7 +15,7 @@ Le forçage unitaire (`validerEtCreerForcage`) refuse tout créneau occupé : é
 - **Éligibilité** (`listerInversionsPossibles`) : même semaine, à domicile, statut `propose` ou `force`, salle/jour/horaire renseignés, et créneau différent (salle, jour ou horaire). L'échange porte sur la salle, le jour et l'horaire.
 - **Validation** (`validerEtCreerInversion`) : chaque match est évalué sur le créneau de l'autre via `validerEtCreerForcage`, l'autre match étant simulé à son nouveau créneau pour que le non-chevauchement tienne compte des durées différentes. Une violation non forçable bloque ; toute violation forçable impose un commentaire.
 - **Résultat** : deux décisions `force` dont le commentaire commence par `Inversion avec <collectif>`, enregistrées de façon atomique (les deux ou aucune).
-- **Interface** : formulaire dans la modale de cellule, affiché uniquement s'il existe au moins un candidat.
+- **Interface** : formulaire dans la modale de cellule, affiché uniquement s'il existe au moins un candidat. Les lignes de l'aperçu `Kifekoi` portent `data-cle` et ouvrent cette même modale par délégation de clic.
 
 ## Risks / Trade-offs
 

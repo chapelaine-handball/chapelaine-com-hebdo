@@ -692,6 +692,11 @@ export function initialiserPlanification() {
     etat.semaineKifekoi = ev.target.value;
     rendrePanneauKifekoi();
   });
+  // Clic sur une ligne du kifekoi : même modale que la matrice (modifier / inverser)
+  document.getElementById('planif-kifekoi-contenu')?.addEventListener('click', (ev) => {
+    const ligne = ev.target.closest('tr[data-cle]');
+    if (ligne) ouvrirModaleCellule(ligne.dataset.cle);
+  });
   document.getElementById('planif-kifekoi-prec')?.addEventListener('click', () => changerSemaineKifekoi(-1));
   document.getElementById('planif-kifekoi-suiv')?.addEventListener('click', () => changerSemaineKifekoi(1));
 

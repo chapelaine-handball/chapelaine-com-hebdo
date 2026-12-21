@@ -10,6 +10,7 @@ Après la proposition automatique, l'utilisateur doit souvent échanger les cré
 - L'inversion échange salle, jour et horaire des deux matchs, après évaluation de toutes les contraintes sur le créneau de chacun (non-chevauchement recalculé avec les durées, Porterie, indisponibilités, plages de catégorie).
 - Les contraintes non forçables bloquent ; les contraintes forçables exigent un commentaire justificatif. Les deux matchs deviennent des décisions forcées commentées.
 - Un match conclu n'est jamais inversable.
+- Rendre les lignes de l'onglet `Kifekoi` cliquables pour ouvrir cette même modale (modification, forçage et inversion) directement depuis la vue kifekoi.
 
 ## Capacités
 

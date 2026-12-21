@@ -99,6 +99,7 @@ export function construireMatchsKifekoi(modele, semaine) {
       }
 
       return {
+        cle: e.cle,
         salle,
         estDomicile: e.estDomicile,
         statut: e.statut,
