@@ -24,7 +24,12 @@ import {
   rendreKifekoiPrevisualisation,
   resumerStatutsKifekoi,
 } from './kifekoi-previsualisation.js';
-import { planifierSaison, validerEtCreerForcage } from './moteur-planification.js';
+import {
+  listerInversionsPossibles,
+  planifierSaison,
+  validerEtCreerForcage,
+  validerEtCreerInversion,
+} from './moteur-planification.js';
 import {
   echapperHtml,
   rendreEditeurLigne3Html,
@@ -572,7 +577,69 @@ function ouvrirModaleCellule(cle) {
     afficherStatut(`Décision enregistrée et commentée pour ${evt.idColonne} (${evt.semaine}).`, 'ok');
   });
 
+  ajouterSectionInversion(evt, body, modale);
   modale.classList.remove('hidden');
+}
+
+/**
+ * Ajoute à la modale la section d'inversion avec un autre match de même horaire de coup d'envoi.
+ */
+function ajouterSectionInversion(evt, body, modale) {
+  const evtsSemaine = etat.modele.evenements.filter((x) => x.semaine === evt.semaine);
+  const candidats = listerInversionsPossibles(evt, evtsSemaine);
+  if (candidats.length === 0) return;
+
+  const libelleCreneau = (x) => `${SALLES_PARTENAIRES_DEFAUT[x.salleEffectif]?.nom || x.salleEffectif}, ${x.jourSemaine} ${x.horaireEffectif}`;
+  const options = candidats
+    .map((x) => `<option value="${echapperHtml(x.cle)}">${echapperHtml(x.idColonne)} — ${echapperHtml(x.adversaire)} (${echapperHtml(libelleCreneau(x))})</option>`)
+    .join('');
+
+  body.insertAdjacentHTML('beforeend', `
+    <form id="planif-inversion-form" class="planif-modale-form planif-inversion">
+      <div class="planif-occ-titre">🔁 Inverser avec un match du même horaire (${echapperHtml(evt.horaireEffectif)})</div>
+      <label class="fkm-field">Match à inverser
+        <select id="planif-inversion-cible">${options}</select>
+      </label>
+      <label class="fkm-field">Commentaire (obligatoire si une contrainte forçable est violée)
+        <textarea id="planif-inversion-commentaire" rows="2"></textarea>
+      </label>
+      <div id="planif-inversion-erreur" class="planif-modale-erreur hidden"></div>
+      <div class="planif-modale-actions">
+        <button type="submit" class="btn-generer planif-btn">Inverser les deux matchs</button>
+      </div>
+    </form>
+  `);
+
+  document.getElementById('planif-inversion-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById('planif-inversion-erreur');
+    const cible = etat.modele.evenementsParCle.get(document.getElementById('planif-inversion-cible').value);
+    const res = validerEtCreerInversion(
+      evt,
+      cible,
+      { commentaire: document.getElementById('planif-inversion-commentaire').value },
+      etat.config,
+      evtsSemaine
+    );
+
+    if (!res.ok) {
+      const details = (res.violations || []).map((v) => `• ${v.message}`).join('\n');
+      errEl.textContent = details ? `${res.erreur}\n${details}` : res.erreur;
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    Object.entries(res.decisions).forEach(([cle, decision]) => {
+      etat.config.decisions[cle] = decision;
+      delete etat.config.propositions[cle];
+      if (etat.config.liberesManuellement) delete etat.config.liberesManuellement[cle];
+    });
+    persisterConfig();
+    recalculerModele();
+    rendreTout();
+    modale.classList.add('hidden');
+    afficherStatut(`Matchs inversés : ${evt.idColonne} ⇄ ${cible.idColonne} (${evt.semaine}).`, 'ok');
+  });
 }
 
 function lancerPlanificationAuto(options = {}) {

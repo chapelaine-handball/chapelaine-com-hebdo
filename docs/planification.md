@@ -93,6 +93,14 @@ conservé lors des replanifications et exporté en **note de cellule Google Shee
 
 ---
 
+### Inversion de deux matchs
+
+Dans la modale d'un match placé (proposé ou forcé), la section **Inverser** liste les matchs du même
+week-end ayant le **même horaire de coup d'envoi**. L'inversion échange la salle et le jour des deux
+matchs. Chaque match est évalué sur le créneau de l'autre : les contraintes non forçables
+(ex. Porterie à Jean Jahan, chevauchement, indisponibilité) bloquent, les autres exigent un commentaire.
+Les deux matchs deviennent des décisions forcées (`Inversion avec …`). Un match conclu n'est jamais inversable.
+
 ### Onglet Kifekoi (prévisualisation)
 
 L'onglet **Kifekoi**, après *Règles du moteur*, offre un sélecteur de week-end (et boutons

@@ -478,3 +478,93 @@ export function validerEtCreerForcage(evenement, choix, config, evenementsSemain
     violations: evaluation.violationsDures,
   };
 }
+
+/**
+ * Liste les matchs avec lesquels un événement peut être inversé : même week-end,
+ * à domicile, déjà placés (proposés ou forcés), même horaire de coup d'envoi
+ * et créneau (salle ou jour) différent. Les matchs conclus ne sont jamais inversables.
+ * @param {Object} evenement
+ * @param {Array<Object>} evenementsSemaine
+ * @returns {Array<Object>}
+ */
+export function listerInversionsPossibles(evenement, evenementsSemaine = []) {
+  if (!estInversible(evenement)) return [];
+  return evenementsSemaine.filter(
+    (autre) => autre.cle !== evenement.cle
+      && autre.semaine === evenement.semaine
+      && estInversible(autre)
+      && autre.horaireEffectif === evenement.horaireEffectif
+      && (autre.salleEffectif !== evenement.salleEffectif || autre.jourSemaine !== evenement.jourSemaine)
+  );
+}
+
+function estInversible(evt) {
+  if (!evt?.estDomicile) return false;
+  return (evt.statut === 'propose' || evt.statut === 'force')
+    && Boolean(evt.salleEffectif && evt.jourSemaine && evt.horaireEffectif);
+}
+
+/**
+ * Valide l'inversion des créneaux (salle + jour) de deux matchs ayant le même horaire de coup d'envoi
+ * et prépare les deux décisions forcées. Chaque match est évalué sur le créneau de l'autre avec
+ * toutes les contraintes : les contraintes non forçables bloquent, les autres exigent un commentaire.
+ * @param {Object} evtA
+ * @param {Object} evtB
+ * @param {{ commentaire?: string }} choix
+ * @param {Object} config
+ * @param {Array<Object>} evenementsSemaine
+ * @returns {{ ok: boolean, erreur?: string, decisions?: Object }}
+ */
+export function validerEtCreerInversion(evtA, evtB, choix, config, evenementsSemaine = []) {
+  if (evtA.statut === 'conclu' || evtB.statut === 'conclu') {
+    return { ok: false, erreur: 'Un match déjà conclu ne peut pas être inversé.' };
+  }
+  if (!listerInversionsPossibles(evtA, [evtB]).length) {
+    return {
+      ok: false,
+      erreur: 'Inversion impossible : les deux matchs doivent être à domicile, placés, du même week-end, '
+        + 'avec le même horaire de coup d\'envoi et des créneaux différents.',
+    };
+  }
+
+  const creneauA = { salle: evtA.salleEffectif, jourSemaine: evtA.jourSemaine, horaire: evtA.horaireEffectif };
+  const creneauB = { salle: evtB.salleEffectif, jourSemaine: evtB.jourSemaine, horaire: evtB.horaireEffectif };
+  const deplace = (evt, c) => ({ ...evt, salleEffectif: c.salle, jourSemaine: c.jourSemaine, horaireEffectif: c.horaire });
+  const commentaire = (choix.commentaire || '').trim();
+
+  const evaluer = (evt, cible, autreDeplace) => validerEtCreerForcage(
+    evt,
+    { ...cible, commentaire: commentaire || 'Inversion de créneaux', forcerContraintes: false },
+    config,
+    evenementsSemaine.filter((e) => e.cle !== autreDeplace.cle).concat(autreDeplace)
+  );
+
+  const resA = evaluer(evtA, creneauB, deplace(evtB, creneauA));
+  const resB = evaluer(evtB, creneauA, deplace(evtA, creneauB));
+  const echec = [resA, resB].find((r) => !r.ok);
+  if (echec) {
+    return { ok: false, erreur: echec.erreur, violations: echec.violations, bloquant: echec.bloquant };
+  }
+
+  const violations = [...resA.violations, ...resB.violations];
+  if (violations.length > 0 && !commentaire) {
+    return {
+      ok: false,
+      erreur: 'Un commentaire justificatif est obligatoire : l\'inversion viole des contraintes forçables.',
+      violations,
+    };
+  }
+
+  const habiller = (res, autre) => ({
+    ...res.decision,
+    commentaire: `Inversion avec ${autre.idColonne}${commentaire ? ` — ${commentaire}` : ''}`,
+  });
+  return {
+    ok: true,
+    decisions: {
+      [evtA.cle]: habiller(resA, evtB),
+      [evtB.cle]: habiller(resB, evtA),
+    },
+    violations,
+  };
+}
