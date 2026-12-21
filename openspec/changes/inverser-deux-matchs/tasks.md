@@ -14,4 +14,4 @@
 
 - [x] 3.1 Documenter l'inversion dans `docs/planification.md`.
 - [x] 3.2 Exécuter `make verifier`, `make openspec-verifier` et `openspec validate --all --strict`.
-- [ ] 3.3 Vérifier visuellement l'inversion dans le navigateur.
+- [x] 3.3 Vérifier visuellement l'inversion dans le navigateur.
