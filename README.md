@@ -9,6 +9,7 @@ de handball **La Chapelaine**.
 |--------|-------------|--------|
 | **Attestation de paiement** | Génération d'attestations de paiement de licences | ✅ Actif |
 | **Com' hebdo** | Communication hebdomadaire — import GestHand CSV, planning, export Google Sheets | ✅ Actif |
+| **Planification** | Calendrier saisonnier, équité des salles Alliance, propositions de conclusions et sync bidirectionnelle Google Sheets | ✅ Actif |
 | **Frais km** | Déplacements à l'extérieur passés, calcul barème État et génération Word d'abandon de frais (art. 200 CGI) | ✅ Actif |
 | **Assistance** | Gestion assistance membres | 🔜 À venir |
 
@@ -50,6 +51,7 @@ make verifier
 ## Documentation
 
 - 📖 [Architecture du projet](docs/architecture.md) — vue d'ensemble et diagrammes
+- 📅 [Module Planification saisonnière](docs/planification.md) — code couleur ligne 48, règles de planification et sync Google Sheets
 - 🛠️ [Guide de développement](docs/developpement.md) — comment développer et contribuer
 - 🤖 **Agents IA** : consultez le fichier [AGENTS.md](AGENTS.md) pour les instructions complètes.
 

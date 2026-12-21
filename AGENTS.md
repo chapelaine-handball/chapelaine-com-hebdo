@@ -124,16 +124,24 @@ super-chapelaine/
 │   │   ├── calcul-tarif.js
 │   │   ├── csv-licencies-parser.js
 │   │   └── generateur-docx.js
-│   └── com-hebdo/          ← Module Communication hebdomadaire
-│       ├── com-hebdo-app.js
-│       ├── competitions.js
-│       ├── csv-parser.js
-│       ├── data-cleaner.js
-│       ├── data-extractor.js
-│       ├── google-config.js
-│       ├── google-sheets.js
-│       ├── kifekoi-renderer.js
-│       └── visuel-renderer.js
+│   ├── com-hebdo/          ← Module Communication hebdomadaire
+│   │   ├── com-hebdo-app.js
+│   │   ├── competitions.js
+│   │   ├── csv-parser.js
+│   │   ├── data-cleaner.js
+│   │   ├── data-extractor.js
+│   │   ├── google-config.js
+│   │   ├── google-sheets.js
+│   │   ├── kifekoi-renderer.js
+│   │   └── visuel-renderer.js
+│   └── planification/      ← Module Planification saisonnière
+│       ├── config-defaut.js
+│       ├── modele-calendrier.js
+│       ├── moteur-planification.js
+│       ├── planification-app.js
+│       ├── regles-contraintes.js
+│       ├── rendu-calendrier.js
+│       └── sheets-planification.js
 │
 ├── css/                    ← Feuilles de style
 │   └── style.css           ← Styles principaux avec variables CSS (:root)
@@ -174,12 +182,19 @@ Gestion des calendriers et communication hebdomadaire. Pipeline :
 
 Code migré depuis le projet `chapelaine-com-hebdo`.
 
-### 3. `frais-km` — Fiches de frais kilométriques *(à venir)*
+### 3. `planification` — Planification saisonnière et conclusions de matchs
 
-Génération de fiches de frais kilométriques pour les bénévoles et
-encadrants du club.
+Génère le calendrier saisonnier (fidèle à `calendrier 26_27.xlsx` et à sa légende ligne 48),
+propose des conclusions (salle, jour, horaire) pour les matchs à domicile non conclus en
+respectant l'équité des salles Alliance et un registre évolutif de contraintes, et synchronise
+en bidirectionnel avec Google Sheets (`Calendrier 26-27` et `_Config_Planification`).
 
-### 4. `assistance` — Gestion assistance membres *(à venir)*
+### 4. `frais-km` — Fiches de frais kilométriques
+
+Génération de fiches d'abandon de frais kilométriques pour les bénévoles et
+encadrants du club (article 200 du CGI).
+
+### 5. `assistance` — Gestion assistance membres *(à venir)*
 
 Outil de gestion de l'assistance aux membres du club.
 

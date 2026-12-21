@@ -22,17 +22,20 @@ flowchart TD
 
     APP --> MOD_ATT["Module Attestation<br/>js/attestation/"]
     APP --> MOD_COM["Module Com' hebdo<br/>js/com-hebdo/"]
+    APP --> MOD_PLA["Module Planification<br/>js/planification/"]
     APP --> MOD_FRM["Module Frais km<br/>js/frais-km/"]
     APP --> MOD_ASS["Module Assistance 🔜<br/>js/assistance/"]
 
     MOD_ATT --> RES_ATT["ressources/attestation-de-paiement/<br/>Tarifs CSV & Modèles DOCX"]
     MOD_COM --> FIXTURES["assets/csv/<br/>Exports CSV GestHand"]
+    MOD_PLA --> FIXTURES
     MOD_FRM --> RES_FKM["ressources/frais-km/<br/>Modèle DOCX abandon de frais"]
 
     style ENTREE fill:#f96,stroke:#333,color:#fff
     style APP fill:#69b,stroke:#333,color:#fff
     style MOD_ATT fill:#5a5,stroke:#333,color:#fff
     style MOD_COM fill:#5a5,stroke:#333,color:#fff
+    style MOD_PLA fill:#5a5,stroke:#333,color:#fff
     style MOD_FRM fill:#5a5,stroke:#333,color:#fff
     style MOD_ASS fill:#999,stroke:#333,color:#fff
     style RES_ATT fill:#fc5,stroke:#333,color:#333
@@ -127,6 +130,28 @@ flowchart LR
     style APP_FKM fill:#69b,stroke:#333,color:#fff
     style GEN_FKM fill:#69b,stroke:#333,color:#fff
     style DOCX_OUT fill:#5a5,stroke:#333,color:#fff
+```
+
+---
+
+## Flux de données — Planification saisonnière
+
+Le module Planification (`js/planification/`) s'appuie sur le jeu exclusif `assets/csv/2026-12-21_export-0.csv` à `2026-12-21_export-5.csv`, le référentiel kilométrique de `distances-clubs.js` et le même classeur Google Sheets que le *kifekoi*. Voir [docs/planification.md](planification.md) pour le détail des règles et du code visuel de la ligne 48.
+
+```mermaid
+flowchart LR
+    CSV_P["6 CSV GestHand<br/>2026-12-21_export-*.csv"] --> MOD_CAL["modele-calendrier.js<br/>Fusion, [V], km, équité"]
+    CFG["config-defaut.js<br/>Ligne 3, week-ends, salles P1"] --> MOD_CAL
+    MOD_CAL --> MOTEUR["moteur-planification.js<br/>+ regles-contraintes.js"]
+    MOTEUR --> RENDU["rendu-calendrier.js<br/>Matrice HTML & éditeurs"]
+    MOTEUR <--> SHEETS["sheets-planification.js<br/>Calendrier 26-27 & _Config_Planification"]
+
+    style CSV_P fill:#fc5,stroke:#333,color:#333
+    style CFG fill:#fc5,stroke:#333,color:#333
+    style MOD_CAL fill:#69b,stroke:#333,color:#fff
+    style MOTEUR fill:#69b,stroke:#333,color:#fff
+    style RENDU fill:#5a5,stroke:#333,color:#fff
+    style SHEETS fill:#5a5,stroke:#333,color:#fff
 ```
 
 ---
