@@ -582,7 +582,7 @@ function ouvrirModaleCellule(cle) {
 }
 
 /**
- * Ajoute à la modale la section d'inversion avec un autre match de même horaire de coup d'envoi.
+ * Ajoute à la modale la section d'inversion (salle, jour et horaire) avec un autre match du week-end.
  */
 function ajouterSectionInversion(evt, body, modale) {
   const evtsSemaine = etat.modele.evenements.filter((x) => x.semaine === evt.semaine);
@@ -590,13 +590,14 @@ function ajouterSectionInversion(evt, body, modale) {
   if (candidats.length === 0) return;
 
   const libelleCreneau = (x) => `${SALLES_PARTENAIRES_DEFAUT[x.salleEffectif]?.nom || x.salleEffectif}, ${x.jourSemaine} ${x.horaireEffectif}`;
-  const options = candidats
+  const options = [...candidats]
+    .sort((a, b) => (horaireVersMinutes(a.horaireEffectif) ?? 0) - (horaireVersMinutes(b.horaireEffectif) ?? 0))
     .map((x) => `<option value="${echapperHtml(x.cle)}">${echapperHtml(x.idColonne)} — ${echapperHtml(x.adversaire)} (${echapperHtml(libelleCreneau(x))})</option>`)
     .join('');
 
   body.insertAdjacentHTML('beforeend', `
     <form id="planif-inversion-form" class="planif-modale-form planif-inversion">
-      <div class="planif-occ-titre">🔁 Inverser avec un match du même horaire (${echapperHtml(evt.horaireEffectif)})</div>
+      <div class="planif-occ-titre">🔁 Inverser salle et horaire avec un autre match du week-end</div>
       <label class="fkm-field">Match à inverser
         <select id="planif-inversion-cible">${options}</select>
       </label>

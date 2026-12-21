@@ -95,9 +95,8 @@ conservé lors des replanifications et exporté en **note de cellule Google Shee
 
 ### Inversion de deux matchs
 
-Dans la modale d'un match placé (proposé ou forcé), la section **Inverser** liste les matchs du même
-week-end ayant le **même horaire de coup d'envoi**. L'inversion échange la salle et le jour des deux
-matchs. Chaque match est évalué sur le créneau de l'autre : les contraintes non forçables
+Dans la modale d'un match placé (proposé ou forcé), la section **Inverser** liste les autres matchs placés du même
+week-end. L'inversion échange la **salle, le jour et l'horaire de coup d'envoi** : A prend le créneau de B et inversement. Chaque match est évalué sur le créneau de l'autre : les contraintes non forçables
 (ex. Porterie à Jean Jahan, chevauchement, indisponibilité) bloquent, les autres exigent un commentaire.
 Les deux matchs deviennent des décisions forcées (`Inversion avec …`). Un match conclu n'est jamais inversable.
 

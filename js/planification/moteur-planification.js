@@ -481,8 +481,8 @@ export function validerEtCreerForcage(evenement, choix, config, evenementsSemain
 
 /**
  * Liste les matchs avec lesquels un événement peut être inversé : même week-end,
- * à domicile, déjà placés (proposés ou forcés), même horaire de coup d'envoi
- * et créneau (salle ou jour) différent. Les matchs conclus ne sont jamais inversables.
+ * à domicile, déjà placés (proposés ou forcés) et créneau (salle, jour ou horaire) différent.
+ * Les matchs conclus ne sont jamais inversables.
  * @param {Object} evenement
  * @param {Array<Object>} evenementsSemaine
  * @returns {Array<Object>}
@@ -493,8 +493,9 @@ export function listerInversionsPossibles(evenement, evenementsSemaine = []) {
     (autre) => autre.cle !== evenement.cle
       && autre.semaine === evenement.semaine
       && estInversible(autre)
-      && autre.horaireEffectif === evenement.horaireEffectif
-      && (autre.salleEffectif !== evenement.salleEffectif || autre.jourSemaine !== evenement.jourSemaine)
+      && (autre.salleEffectif !== evenement.salleEffectif
+        || autre.jourSemaine !== evenement.jourSemaine
+        || autre.horaireEffectif !== evenement.horaireEffectif)
   );
 }
 
@@ -505,7 +506,7 @@ function estInversible(evt) {
 }
 
 /**
- * Valide l'inversion des créneaux (salle + jour) de deux matchs ayant le même horaire de coup d'envoi
+ * Valide l'inversion des créneaux complets (salle, jour et horaire de coup d'envoi) de deux matchs
  * et prépare les deux décisions forcées. Chaque match est évalué sur le créneau de l'autre avec
  * toutes les contraintes : les contraintes non forçables bloquent, les autres exigent un commentaire.
  * @param {Object} evtA
@@ -522,8 +523,8 @@ export function validerEtCreerInversion(evtA, evtB, choix, config, evenementsSem
   if (!listerInversionsPossibles(evtA, [evtB]).length) {
     return {
       ok: false,
-      erreur: 'Inversion impossible : les deux matchs doivent être à domicile, placés, du même week-end, '
-        + 'avec le même horaire de coup d\'envoi et des créneaux différents.',
+      erreur: 'Inversion impossible : les deux matchs doivent être à domicile, placés (proposés ou forcés), '
+        + 'du même week-end et avoir des créneaux différents.',
     };
   }
 

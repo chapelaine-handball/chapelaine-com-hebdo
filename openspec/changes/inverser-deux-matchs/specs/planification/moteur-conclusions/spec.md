@@ -2,12 +2,12 @@
 
 ## ADDED Requirements
 
-### Requirement: Inversion de deux matchs de même horaire
-L'utilisateur SHALL pouvoir inverser les créneaux (salle et jour) de deux matchs à domicile placés du même week-end ayant le même horaire de coup d'envoi. Les contraintes MUST être évaluées pour chaque match sur le nouveau créneau ; un match conclu n'est jamais inversable.
+### Requirement: Inversion des salles et horaires de deux matchs
+L'utilisateur SHALL pouvoir inverser le créneau (salle, jour et horaire de coup d'envoi) de deux matchs à domicile placés du même week-end : chacun prend celui de l'autre. Les contraintes MUST être évaluées pour chaque match sur le nouveau créneau ; un match conclu n'est jamais inversable.
 
 #### Scenario: Inversion valide
-- **WHEN** deux matchs proposés démarrent à `15h00` dans deux salles différentes et que l'échange respecte les contraintes
-- **THEN** chaque match prend la salle et le jour de l'autre et devient une décision forcée commentée `Inversion avec …`
+- **WHEN** le match A est à `La Coutancière` samedi `15h00`, le match B à `Jean Jahan` dimanche `10h00`, et que l'échange respecte les contraintes
+- **THEN** A prend `Jean Jahan` dimanche `10h00`, B prend `La Coutancière` samedi `15h00` et devient une décision forcée commentée `Inversion avec …`
 
 #### Scenario: Inversion bloquée par une contrainte non forçable
 - **WHEN** l'échange placerait une équipe Porterie ailleurs qu'à `Jean Jahan`
