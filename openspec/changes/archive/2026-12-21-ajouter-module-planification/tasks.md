@@ -29,7 +29,7 @@
 ## 6. Documentation et validation finale
 
 - [x] 6.1 Rédiger `docs/planification.md` et mettre à jour `docs/architecture.md`, `README.md` et `AGENTS.md` pour documenter le module `Planification`, le code visuel de la ligne `48`, le registre évolutif de contraintes, la synchronisation bidirectionnelle Google Sheets (`Calendrier 26-27` / `_Config_Planification`) et l'utilisation du jeu par défaut `2026-12-21_export-*.csv` ; vérifier la cohérence des liens et des chemins cités.
-- [ ] 6.2 Exécuter la vérification visuelle complète sur `http://localhost:8080` (captures/inspection onglet `Planification`, matrice, éditeurs, tableau d'équité, modale de forçage) et valider l'absence d'erreur console.
+- [x] 6.2 Exécuter la vérification visuelle complète sur `http://localhost:8080` (captures/inspection onglet `Planification`, matrice, éditeurs, tableau d'équité, modale de forçage) et valider l'absence d'erreur console.
 - [x] 6.3 Exécuter `make verifier` et `make openspec-verifier` (ainsi que `openspec validate --all --strict`) et confirmer `0` erreur sur la structure, le lint Biome et la conformité OpenSpec.
 
 ## Workflow follow-up
