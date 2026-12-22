@@ -67,8 +67,8 @@ const etat = {
     statut: 'tous',
   },
   filtresConclusions: {
-    laurent: { statut: 'tous', semaine: '', collectif: '' },
-    christophe: { statut: 'tous', semaine: '', collectif: '' },
+    laurent: { clubPorteur: '', semaine: '', collectif: '' },
+    christophe: { clubPorteur: '', semaine: '', collectif: '' },
   },
   nonPlaces: [],
   demandesOuverture9h: [],

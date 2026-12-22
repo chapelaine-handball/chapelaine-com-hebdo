@@ -120,12 +120,13 @@ bandeau de la semaine dans l'export PDF.
 
 ### Onglets Conclusions Laurent et Conclusions Christophe
 
-Deux onglets dédiés listent chronologiquement les matchs à domicile à suivre (avec filtres
-par statut, semaine et collectif, et clic sur une ligne pour ouvrir la modale) :
+Deux onglets dédiés listent chronologiquement les matchs à domicile **non conclus** à suivre
+(avec un statut unique **Non conclu**, filtres par **club porteur**, semaine et collectif,
+et clic sur une ligne pour ouvrir la modale) :
 
-- **Conclusions Laurent** : tous les matchs à domicile prévus à `La Coutancière`, **hors équipes
+- **Conclusions Laurent** : matchs à domicile non conclus prévus à `La Coutancière`, **hors équipes
   portées par Treillières** (`SM-2` et `U19M-2` / club GestHand `6244085`).
-- **Conclusions Christophe** : tous les matchs à domicile prévus à `Jean Jahan` (tous collectifs
+- **Conclusions Christophe** : matchs à domicile non conclus prévus à `Jean Jahan` (tous collectifs
   confondus).
 
 ---
