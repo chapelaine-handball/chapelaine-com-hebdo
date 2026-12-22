@@ -94,9 +94,11 @@ export function rendreMatriceHtml(modele, config, filtres) {
 
   const corps = semaines.map((sem) => {
     const indisp = sem.indisponibilitesSalles || [];
+    const commentaireJour = (sem.commentaireJournee || '').trim();
     const titreIndisp = indisp
       .map((i) => `${i.motif || 'Indisponible'} (${libelleSalle(i.salle)} ${i.jourSemaine} ${i.debut}–${i.fin})`)
       .join(' | ');
+    const titreSem = [commentaireJour, titreIndisp].filter(Boolean).join(' | ');
     const styleA = sem.vacances
       ? `background:${COULEURS_LIGNE_48.vacances};color:#000000;`
       : 'background:#FFFFFF;color:#000000;';
@@ -169,10 +171,11 @@ export function rendreMatriceHtml(modele, config, filtres) {
 
     return `
       <tr>
-        <th class="planif-th-sem" style="${styleA}" data-action-sem="${echapperHtml(sem.semaine)}" title="${echapperHtml(titreIndisp || 'Cliquer pour configurer ce week-end')}">
+        <th class="planif-th-sem" style="${styleA}" data-action-sem="${echapperHtml(sem.semaine)}" title="${echapperHtml(titreSem || 'Cliquer pour configurer ce week-end')}">
           <div class="planif-sem-label">${echapperHtml(sem.libelle).replace(/\n/g, '<br>')}</div>
           ${sem.codeJournee ? `<div class="planif-sem-code">${echapperHtml(sem.codeJournee)}</div>` : ''}
           <div class="planif-sem-badges">
+            ${commentaireJour ? `<span class="planif-badge-note" title="${echapperHtml(commentaireJour)}">💬</span>` : ''}
             ${indisp.length ? `<span class="planif-badge-indisp" title="${echapperHtml(titreIndisp)}">⚠</span>` : ''}
             ${flag9h}
           </div>
@@ -453,6 +456,9 @@ export function rendreEditeurWeekendsHtml(config, semaineSelectionnee) {
       <div class="planif-form-grid">
         <label class="fkm-field">Code journée (ex. J5, C/R, C*/R, R, FINALE 44)
           <input type="text" id="planif-we-code" value="${echapperHtml(sem.codeJournee || '')}">
+        </label>
+        <label class="fkm-field">Commentaire de la journée (colonne A)
+          <input type="text" id="planif-we-commentaire" value="${echapperHtml(sem.commentaireJournee || '')}" placeholder="Ex. Volley 15/11 9h-13h">
         </label>
         <label class="planif-check planif-check--block">
           <input type="checkbox" id="planif-we-vacances" ${sem.vacances ? 'checked' : ''}>

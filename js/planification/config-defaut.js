@@ -997,6 +997,9 @@ export function normaliserConfigurationChargee(cfg) {
     ? copie.semainesAutorisees9h
     : {};
   copie.reglesConfig = copie.reglesConfig && typeof copie.reglesConfig === 'object' ? copie.reglesConfig : {};
+  copie.semaines.forEach((sem) => {
+    sem.commentaireJournee = typeof sem.commentaireJournee === 'string' ? sem.commentaireJournee : '';
+  });
 
   copie.colonnes.forEach((col) => {
     if (!col.clubPorteur) {
