@@ -2267,6 +2267,7 @@ select option.semaine-passee {
 .planif-statut-badge--conclu { background: rgba(34, 197, 94, .2); color: #86efac; }
 .planif-statut-badge--propose { background: rgba(59, 130, 246, .2); color: #93c5fd; }
 .planif-statut-badge--force { background: rgba(234, 88, 12, .25); color: #fdba74; }
+.planif-statut-badge--non-conclu { background: rgba(234, 179, 8, .2); color: #fde047; }
 
 /* En-tête journée et commentaire colonne A dans l'aperçu Kifekoi */
 .planif-kifekoi-entete {

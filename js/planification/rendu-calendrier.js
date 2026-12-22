@@ -580,7 +580,7 @@ export function filtrerMatchsConclusions(modele, typeVue, filtres = {}) {
   const ordreJour = (j) => (j === 'samedi' ? 0 : j === 'dimanche' ? 1 : 2);
   return (modele?.evenements || [])
     .filter((e) => {
-      if (!e.estDomicile || e.statut === 'report') return false;
+      if (!e.estDomicile || e.statut === 'report' || e.statut === 'conclu') return false;
       if (typeVue === 'laurent') {
         if (e.salleEffectif !== 'coutanciere' || e.estPorteParTreillieres) return false;
       } else if (typeVue === 'christophe') {
@@ -588,12 +588,7 @@ export function filtrerMatchsConclusions(modele, typeVue, filtres = {}) {
       } else {
         return false;
       }
-      if (filtres.statut === 'aConclure' && e.statut !== 'propose' && e.statut !== 'force') {
-        return false;
-      }
-      if (filtres.statut === 'conclu' && e.statut !== 'conclu') {
-        return false;
-      }
+      if (filtres.clubPorteur && e.clubPorteur !== filtres.clubPorteur) return false;
       if (filtres.semaine && e.semaine !== filtres.semaine) return false;
       if (filtres.collectif && e.idColonne !== filtres.collectif) return false;
       return true;
@@ -628,7 +623,7 @@ function formaterDateMatchConclusion(evt) {
  * @param {Object} modele
  * @param {Object} config
  * @param {'laurent'|'christophe'} typeVue
- * @param {{ statut?: string, semaine?: string, collectif?: string }} [filtres]
+ * @param {{ clubPorteur?: string, semaine?: string, collectif?: string }} [filtres]
  * @returns {string}
  */
 export function rendreConclusionsHtml(modele, config, typeVue, filtres = {}) {
@@ -636,19 +631,21 @@ export function rendreConclusionsHtml(modele, config, typeVue, filtres = {}) {
     ? 'Conclusions Laurent — La Coutancière (hors équipes portées par Treillières)'
     : 'Conclusions Christophe — Jean Jahan';
   const description = typeVue === 'laurent'
-    ? 'Tous les matchs à domicile prévus à La Coutancière, à l\'exclusion des collectifs portés par Treillières (SM-2, U19M-2 / club 6244085). Cliquez sur une ligne pour modifier ou forcer le créneau.'
-    : 'Tous les matchs à domicile prévus à Jean Jahan (tous collectifs confondus). Cliquez sur une ligne pour modifier ou forcer le créneau.';
+    ? 'Rencontres à domicile non conclues prévues à La Coutancière, à l\'exclusion des collectifs portés par Treillières (SM-2, U19M-2 / club 6244085). Cliquez sur une ligne pour modifier ou forcer le créneau.'
+    : 'Rencontres à domicile non conclues prévues à Jean Jahan (tous collectifs confondus). Cliquez sur une ligne pour modifier ou forcer le créneau.';
 
   const tous = filtrerMatchsConclusions(modele, typeVue);
   const filtresActifs = {
-    statut: filtres.statut || 'tous',
+    clubPorteur: filtres.clubPorteur || '',
     semaine: filtres.semaine || '',
     collectif: filtres.collectif || '',
   };
   const affiches = filtrerMatchsConclusions(modele, typeVue, filtresActifs);
 
-  const nbAConclure = tous.filter((e) => e.statut === 'propose' || e.statut === 'force').length;
-  const nbConclus = tous.filter((e) => e.statut === 'conclu').length;
+  const porteursDispos = [...new Set(tous.map((e) => e.clubPorteur).filter(Boolean))].sort();
+  const optionsPorteurs = porteursDispos.map((id) => `
+    <option value="${echapperHtml(id)}" ${filtresActifs.clubPorteur === id ? 'selected' : ''}>${echapperHtml(LIBELLES_CLUB_PORTEUR[id] || id)}</option>
+  `).join('');
 
   const semainesMap = new Map((config?.semaines || []).map((s) => [s.semaine, s]));
   const semainesDispos = [...new Set(tous.map((e) => e.semaine))].sort();
@@ -672,11 +669,6 @@ export function rendreConclusionsHtml(modele, config, typeVue, filtres = {}) {
     const porteur = LIBELLES_CLUB_PORTEUR[evt.clubPorteur] || evt.clubPorteur || '—';
     const codes = (evt.codesRenc || []).join(', ') || '—';
     const adversaire = `${evt.maillotVert ? '[V] ' : ''}${evt.adversaire}`;
-    const libStatut = evt.statut === 'conclu'
-      ? 'Conclu 🔒'
-      : evt.statut === 'force'
-        ? 'Forcé'
-        : 'Proposé';
     const note = evt.commentaire ? ' <span title="Commentaire / note">💬</span>' : '';
 
     return `
@@ -688,7 +680,7 @@ export function rendreConclusionsHtml(modele, config, typeVue, filtres = {}) {
         <td>${echapperHtml(porteur)}</td>
         <td><small>${echapperHtml(codes)}</small></td>
         <td>${echapperHtml(adversaire)}</td>
-        <td><span class="planif-statut-badge planif-statut-badge--${echapperHtml(evt.statut)}">${libStatut}</span>${note}</td>
+        <td><span class="planif-statut-badge planif-statut-badge--non-conclu">Non conclu</span>${note}</td>
       </tr>
     `;
   }).join('');
@@ -713,7 +705,7 @@ export function rendreConclusionsHtml(modele, config, typeVue, filtres = {}) {
         </table>
       </div>
     `
-    : '<div class="empty-state">Aucun match ne correspond aux filtres sélectionnés.</div>';
+    : '<div class="empty-state">Aucun match non conclu ne correspond aux filtres sélectionnés.</div>';
 
   return `
     <div class="fkm-card">
@@ -721,11 +713,10 @@ export function rendreConclusionsHtml(modele, config, typeVue, filtres = {}) {
       <p class="planif-desc">${echapperHtml(description)}</p>
       <div class="planif-filtres">
         <label class="planif-filtre-item">
-          Statut
-          <select data-concl-filtre="statut">
-            <option value="tous" ${filtresActifs.statut === 'tous' ? 'selected' : ''}>Tous</option>
-            <option value="aConclure" ${filtresActifs.statut === 'aConclure' ? 'selected' : ''}>À conclure (proposés / forcés)</option>
-            <option value="conclu" ${filtresActifs.statut === 'conclu' ? 'selected' : ''}>Conclus</option>
+          Club porteur
+          <select data-concl-filtre="clubPorteur">
+            <option value="">Tous</option>
+            ${optionsPorteurs}
           </select>
         </label>
         <label class="planif-filtre-item">
@@ -743,7 +734,7 @@ export function rendreConclusionsHtml(modele, config, typeVue, filtres = {}) {
           </select>
         </label>
         <span class="planif-filtre-aide">
-          ${affiches.length} / ${tous.length} match(s) · ${nbAConclure} à conclure · ${nbConclus} conclu(s)
+          ${affiches.length} / ${tous.length} match(s) non conclu(s)
         </span>
       </div>
       ${contenuTable}
