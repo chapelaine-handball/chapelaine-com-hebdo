@@ -18,6 +18,7 @@ import { formaterTexteCellule, resoudreStyleCellule } from './modele-calendrier.
 
 export const NOM_ONGLET_CALENDRIER = 'Calendrier 26-27';
 export const NOM_ONGLET_CONFIG = '_Config_Planification';
+export const SPREADSHEET_ID_IMPORT_PLANIFICATION = '18vH-lYEBX54Uu2dZc2Iv6q0n1yfZNN0_OfUCf0Oua88';
 export const CLE_LOCAL_STORAGE = 'super-chapelaine:planification:v1';
 
 const TAILLE_BLOC_JSON = 40000;
@@ -265,11 +266,16 @@ export function construireRequetesBatchCalendrier(sheetId, modele, config) {
     const notesIndisp = (sem.indisponibilitesSalles || [])
       .map((i) => `${i.motif || 'Indisponible'} (${i.salle}, ${i.jourSemaine} ${i.debut}–${i.fin})`)
       .join('\n');
+    const commentaireJour = (sem.commentaireJournee || '').trim();
+    const partiesNoteA = [];
+    if (commentaireJour) partiesNoteA.push(commentaireJour);
+    if (notesIndisp && notesIndisp !== commentaireJour) partiesNoteA.push(notesIndisp);
+    const noteA = partiesNoteA.join('\n');
     const cellules = [
       creerCelluleSheets(sem.libelle, {
         fond: sem.vacances ? COULEURS_LIGNE_48.vacances : '#FFFFFF',
         texte: '#000000',
-        note: notesIndisp || undefined,
+        note: noteA || undefined,
         taille: 8,
       }),
     ];
@@ -532,23 +538,136 @@ export async function exporterVersGoogleSheets(modele, config) {
   return { horodatage };
 }
 
+function normaliserLibelleDateColA(texte) {
+  return String(texte || '')
+    .replace(/\[[^\]]*\]/g, ' ')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
 /**
- * Recharge la configuration, les propositions, les forçages et leurs commentaires depuis Google Sheets.
- * @returns {Promise<Object>}
+ * Extrait les commentaires/notes de la colonne A d'une feuille Google Sheets
+ * (réponse GridData rowData) et les associe à chaque code semaine (ex. '2027-02').
+ * @param {Array<Object>} rowData
+ * @param {Array<Object>} semainesConfig
+ * @returns {Object<string, string>}
  */
-export async function chargerDepuisGoogleSheets() {
+export function extraireNotesColonneA(rowData, semainesConfig = []) {
+  const notesParSemaine = {};
+  if (!Array.isArray(rowData) || !Array.isArray(semainesConfig)) return notesParSemaine;
+
+  const mapParLibelle = new Map();
+  semainesConfig.forEach((s) => {
+    const cle = normaliserLibelleDateColA(s.libelle);
+    if (cle) mapParLibelle.set(cle, s.semaine);
+  });
+
+  rowData.forEach((row, rowIndex) => {
+    // Ignorer les 3 lignes d'en-tête (Division, Collectifs, Contraintes Ligne 3)
+    if (rowIndex < 3) return;
+    const cellA = row?.values?.[0];
+    const note = (cellA?.note || '').trim();
+    if (!note) return;
+
+    const libNorm = normaliserLibelleDateColA(cellA?.formattedValue || '');
+    let codeSemaine = libNorm ? mapParLibelle.get(libNorm) : undefined;
+    if (!codeSemaine) {
+      const idxSemaine = rowIndex - 3;
+      if (idxSemaine >= 0 && idxSemaine < semainesConfig.length) {
+        codeSemaine = semainesConfig[idxSemaine].semaine;
+      }
+    }
+    if (codeSemaine) {
+      notesParSemaine[codeSemaine] = note;
+    }
+  });
+
+  return notesParSemaine;
+}
+
+/**
+ * Applique les notes extraites de la colonne A dans sem.commentaireJournee.
+ * @param {Object} config
+ * @param {Object<string, string>} notesParSemaine
+ * @returns {{ config: Object, nbNotesImportees: number }}
+ */
+export function appliquerNotesColonneASurConfig(config, notesParSemaine = {}) {
+  const copie = JSON.parse(JSON.stringify(config));
+  let nbNotesImportees = 0;
+  (copie.semaines || []).forEach((sem) => {
+    if (Object.hasOwn(notesParSemaine, sem.semaine)) {
+      sem.commentaireJournee = notesParSemaine[sem.semaine];
+      nbNotesImportees += 1;
+    }
+  });
+  return { config: copie, nbNotesImportees };
+}
+
+/**
+ * Recharge la configuration et les commentaires de la colonne A depuis le classeur d'import
+ * (SPREADSHEET_ID_IMPORT_PLANIFICATION).
+ * Si _Config_Planification est absent du classeur, conserve configCourante et y injecte les notes.
+ * @param {Object|null} [configCourante]
+ * @returns {Promise<{ config: Object, nbNotesImportees: number, sourceConfigSheets: boolean }>}
+ */
+export async function chargerDepuisGoogleSheets(configCourante = null) {
   const token = await GoogleSheets.authentifier();
-  const baseUrl = `https://sheets.googleapis.com/v4/spreadsheets/${GOOGLE_CONFIG.spreadsheetId}`;
+  const baseUrl = `https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID_IMPORT_PLANIFICATION}`;
   const headers = { Authorization: `Bearer ${token}` };
 
-  const res = await fetch(
-    `${baseUrl}/values/${encodeURIComponent(NOM_ONGLET_CONFIG)}!A1:B200`,
-    { headers }
-  );
-  if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.error?.message || 'Impossible de lire _Config_Planification.');
+  const metaRes = await fetch(`${baseUrl}?fields=sheets(properties(title,sheetId,hidden))`, { headers });
+  const metaJson = await metaRes.json();
+  if (!metaRes.ok) {
+    throw new Error(metaJson.error?.message || 'Impossible de lire les métadonnées du Google Sheet d\'import.');
   }
-  const json = await res.json();
-  return reassemblerJsonDepuisLignes(json.values || []);
+
+  const feuilles = (metaJson.sheets || []).map((s) => s.properties);
+  const ongletConfig = feuilles.find((f) => f.title === NOM_ONGLET_CONFIG);
+
+  let configBase = null;
+  let sourceConfigSheets = false;
+  if (ongletConfig) {
+    const resCfg = await fetch(
+      `${baseUrl}/values/${encodeURIComponent(NOM_ONGLET_CONFIG)}!A1:B200`,
+      { headers }
+    );
+    if (resCfg.ok) {
+      const jsonCfg = await resCfg.json();
+      configBase = reassemblerJsonDepuisLignes(jsonCfg.values || []);
+      sourceConfigSheets = true;
+    }
+  }
+
+  if (!configBase) {
+    if (!configCourante) {
+      throw new Error('Onglet _Config_Planification absent et aucune configuration locale disponible.');
+    }
+    configBase = JSON.parse(JSON.stringify(configCourante));
+  }
+
+  const feuilleVisuelle = feuilles.find((f) => f.title === NOM_ONGLET_CALENDRIER)
+    || feuilles.find((f) => !f.hidden && f.title !== NOM_ONGLET_CONFIG)
+    || null;
+
+  if (!feuilleVisuelle) {
+    return { config: configBase, nbNotesImportees: 0, sourceConfigSheets };
+  }
+
+  const plageA = `${feuilleVisuelle.title}!A1:A60`;
+  const gridUrl = `${baseUrl}?ranges=${encodeURIComponent(plageA)}`
+    + '&includeGridData=true&fields=sheets(data(rowData(values(formattedValue,note))))';
+  const gridRes = await fetch(gridUrl, { headers });
+  if (!gridRes.ok) {
+    const err = await gridRes.json();
+    throw new Error(err.error?.message || 'Impossible de lire les commentaires de la colonne A.');
+  }
+  const gridJson = await gridRes.json();
+  const rowData = gridJson.sheets?.[0]?.data?.[0]?.rowData || [];
+  const notesParSemaine = extraireNotesColonneA(rowData, configBase.semaines || []);
+  const { config, nbNotesImportees } = appliquerNotesColonneASurConfig(configBase, notesParSemaine);
+
+  return { config, nbNotesImportees, sourceConfigSheets };
 }

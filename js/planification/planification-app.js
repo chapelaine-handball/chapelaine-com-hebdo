@@ -21,6 +21,9 @@ import {
 import {
   choisirSemaineParDefaut,
   construireMatchsKifekoi,
+  exporterKifekoiPdfToutesSemainesFutures,
+  listerSemainesFuturesAvecMatchs,
+  obtenirCommentaireJournee,
   rendreKifekoiPrevisualisation,
   resumerStatutsKifekoi,
 } from './kifekoi-previsualisation.js';
@@ -201,14 +204,24 @@ function rendrePanneauKifekoi() {
     .map((s) => {
       const libelle = (s.libelle || s.semaine).replace(/\n/g, ' ');
       const choisie = s.semaine === etat.semaineKifekoi ? ' selected' : '';
-      return `<option value="${echapperHtml(s.semaine)}"${choisie}>${echapperHtml(libelle)} (${echapperHtml(s.semaine)})</option>`;
+      const aNote = obtenirCommentaireJournee(etat.config, s.semaine) ? ' 💬' : '';
+      return `<option value="${echapperHtml(s.semaine)}"${choisie}>${echapperHtml(libelle)} (${echapperHtml(s.semaine)})${aNote}</option>`;
     })
     .join('');
 
+  const infoSemaine = etat.config.semaines.find((s) => s.semaine === etat.semaineKifekoi);
   const matchs = construireMatchsKifekoi(etat.modele, etat.semaineKifekoi);
-  rendreKifekoiPrevisualisation(contenu, matchs);
+  rendreKifekoiPrevisualisation(contenu, matchs, {
+    semaine: etat.semaineKifekoi,
+    libelleSemaine: infoSemaine?.libelle || etat.semaineKifekoi,
+    commentaireJournee: obtenirCommentaireJournee(etat.config, etat.semaineKifekoi),
+  });
   const resume = document.getElementById('planif-kifekoi-resume');
   if (resume) resume.textContent = resumerStatutsKifekoi(matchs);
+  const btnPdfFutur = document.getElementById('planif-kifekoi-export-pdf-futur');
+  if (btnPdfFutur) {
+    btnPdfFutur.disabled = listerSemainesFuturesAvecMatchs(etat.modele, etat.config).length === 0;
+  }
 }
 
 function changerSemaineKifekoi(decalage) {
@@ -375,6 +388,7 @@ function rendrePanneauWeekends() {
     const sem = obtenirSemaine();
     if (!sem) return;
     sem.codeJournee = document.getElementById('planif-we-code').value.trim();
+    sem.commentaireJournee = document.getElementById('planif-we-commentaire')?.value.trim() || '';
     sem.vacances = document.getElementById('planif-we-vacances').checked;
     etat.config.semainesAutorisees9h[sem.semaine] = document.getElementById('planif-we-9h').checked;
 
@@ -738,6 +752,21 @@ export function initialiserPlanification() {
   });
   document.getElementById('planif-kifekoi-prec')?.addEventListener('click', () => changerSemaineKifekoi(-1));
   document.getElementById('planif-kifekoi-suiv')?.addEventListener('click', () => changerSemaineKifekoi(1));
+  document.getElementById('planif-kifekoi-export-pdf-futur')?.addEventListener('click', async () => {
+    const btn = document.getElementById('planif-kifekoi-export-pdf-futur');
+    if (!etat.modele || !etat.config) return;
+    if (btn) btn.disabled = true;
+    try {
+      afficherStatut('Génération du PDF des semaines futures en cours…', 'info');
+      const { nomFichier, nbSemaines } = await exporterKifekoiPdfToutesSemainesFutures(etat.modele, etat.config);
+      afficherStatut(`PDF généré : ${nbSemaines} semaine(s) à venir (${nomFichier}).`, 'ok');
+    } catch (err) {
+      console.error('[Planification] Export PDF semaines futures :', err);
+      afficherStatut(`Échec export PDF semaines futures (${err.message || err}).`, 'warn');
+    } finally {
+      if (btn) btn.disabled = listerSemainesFuturesAvecMatchs(etat.modele, etat.config).length === 0;
+    }
+  });
 
   // Navigation sous-onglets
   conteneur.querySelectorAll('.planif-tab').forEach((tab) => {
@@ -790,7 +819,8 @@ export function initialiserPlanification() {
     btn.disabled = true;
     try {
       afficherStatut('Chargement depuis Google Sheets en cours…', 'info');
-      const chargee = normaliserConfigurationChargee(await chargerDepuisGoogleSheets());
+      const { config, nbNotesImportees, sourceConfigSheets } = await chargerDepuisGoogleSheets(etat.config);
+      const chargee = normaliserConfigurationChargee(config);
       if (!chargee) throw new Error('Configuration Google Sheets invalide.');
       etat.config = chargee;
       persisterConfig();
@@ -800,7 +830,11 @@ export function initialiserPlanification() {
       } else {
         rendreTout();
       }
-      afficherStatut('Configuration et décisions rechargées depuis Google Sheets.', 'ok');
+      const detailSource = sourceConfigSheets ? 'Configuration et décisions rechargées' : 'Configuration locale conservée';
+      afficherStatut(
+        `${detailSource} depuis Google Sheets (${nbNotesImportees} commentaire(s) colonne A importé(s)).`,
+        'ok'
+      );
     } catch (err) {
       console.error('[Planification] Lecture Google Sheets :', err);
       afficherStatut(`Échec lecture Google Sheets (${err.message || err}).`, 'warn');

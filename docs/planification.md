@@ -111,6 +111,12 @@ Précédent / Suivant) qui prévisualise le kifekoi d'après la planification co
 `js/planification/kifekoi-previsualisation.js`. Les matchs sans jour ni horaire vont dans
 « Match non défini ». Un clic sur une ligne ouvre la même modale que la matrice :
 modification / forçage commenté et inversion avec un autre match, depuis la vue kifekoi.
+Le bouton **Exporter PDF (semaines futures)** génère un unique document A4 paysage imprimable
+(`kifekoi_semaines_futures_<date>.pdf`) regroupant toutes les semaines à venir comportant au
+moins un match (une nouvelle page par semaine, via `jsPDF` et `jsPDF-AutoTable`).
+Les commentaires de la journée (notes de la colonne `A` importées ou saisies dans l'éditeur
+de week-end) sont affichés dans l'intitulé de la journée dans la vue **Kifekoi** et dans le
+bandeau de la semaine dans l'export PDF.
 
 ### Onglets Conclusions Laurent et Conclusions Christophe
 
@@ -126,8 +132,12 @@ par statut, semaine et collectif, et clic sur une ligne pour ouvrir la modale) :
 
 ## 5. Synchronisation bidirectionnelle Google Sheets & repli hors-ligne
 
-- **Même classeur que le kifekoi** (`GOOGLE_CONFIG.spreadsheetId`), jeton OAuth2 partagé avec
-  `GoogleSheets.authentifier()`.
+- **Export** : vers le même classeur que le kifekoi (`GOOGLE_CONFIG.spreadsheetId`), jeton OAuth2
+  partagé avec `GoogleSheets.authentifier()`.
+- **Import** : depuis le classeur dédié `SPREADSHEET_ID_IMPORT_PLANIFICATION`
+  (`18vH-lYEBX54Uu2dZc2Iv6q0n1yfZNN0_OfUCf0Oua88`), avec lecture des commentaires/notes de la
+  colonne `A` via `includeGridData=true`. Si `_Config_Planification` est absent, la configuration
+  locale est conservée et enrichie des notes de journée importées.
 - **Onglet visuel `Calendrier 26-27`** : grille formatée avec couleurs ligne `48`, bordures
   `SOLID_THICK` sur les matchs conclus, notes de cellules et légende complète en pied de tableau.
 - **Onglet technique `_Config_Planification`** *(masqué)* : configuration complète et décisions
