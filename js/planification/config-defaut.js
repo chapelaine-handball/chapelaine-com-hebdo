@@ -268,6 +268,7 @@ export const COLONNES_COLLECTIFS_DEFAUT = [
     couleurEntete: COULEURS_LIGNE_48.allianceTreilChapPort,
     texteEnteteNoir: false,
     estAlliance: true,
+    allianceTreillieres: true,
     clubPur: null,
     clubPorteur: 'treillieres',
     sallesAutorisees: ['coutanciere', 'jahan'],
@@ -284,6 +285,7 @@ export const COLONNES_COLLECTIFS_DEFAUT = [
     couleurEntete: COULEURS_LIGNE_48.alliancePorterieChapTreil,
     texteEnteteNoir: true,
     estAlliance: true,
+    allianceTreillieres: true,
     clubPur: null,
     clubPorteur: 'porterie',
     sallesAutorisees: ['coutanciere', 'jahan'],
@@ -300,6 +302,7 @@ export const COLONNES_COLLECTIFS_DEFAUT = [
     couleurEntete: COULEURS_LIGNE_48.alliancePorterieChapTreil,
     texteEnteteNoir: true,
     estAlliance: true,
+    allianceTreillieres: true,
     clubPur: null,
     clubPorteur: 'porterie',
     sallesAutorisees: ['coutanciere', 'jahan'],
@@ -316,6 +319,7 @@ export const COLONNES_COLLECTIFS_DEFAUT = [
     couleurEntete: COULEURS_LIGNE_48.allianceChapTreilPort,
     texteEnteteNoir: false,
     estAlliance: true,
+    allianceTreillieres: true,
     clubPur: null,
     clubPorteur: 'treillieres',
     sallesAutorisees: ['coutanciere', 'jahan'],
@@ -332,6 +336,7 @@ export const COLONNES_COLLECTIFS_DEFAUT = [
     couleurEntete: COULEURS_LIGNE_48.allianceTreilChapPort,
     texteEnteteNoir: false,
     estAlliance: true,
+    allianceTreillieres: true,
     clubPur: null,
     clubPorteur: 'chapelaine',
     sallesAutorisees: ['coutanciere', 'jahan'],
@@ -348,6 +353,7 @@ export const COLONNES_COLLECTIFS_DEFAUT = [
     couleurEntete: COULEURS_LIGNE_48.allianceChapTreilPort,
     texteEnteteNoir: false,
     estAlliance: true,
+    allianceTreillieres: true,
     clubPur: null,
     clubPorteur: 'chapelaine',
     sallesAutorisees: ['coutanciere', 'jahan'],
@@ -1002,9 +1008,12 @@ export function normaliserConfigurationChargee(cfg) {
   });
 
   copie.colonnes.forEach((col) => {
+    const def = COLONNES_COLLECTIFS_DEFAUT.find((c) => c.id === col.id);
     if (!col.clubPorteur) {
-      const def = COLONNES_COLLECTIFS_DEFAUT.find((c) => c.id === col.id);
       col.clubPorteur = def?.clubPorteur || (col.clubPur === 'porterie' ? 'porterie' : 'chapelaine');
+    }
+    if (typeof col.allianceTreillieres !== 'boolean') {
+      col.allianceTreillieres = Boolean(def?.allianceTreillieres);
     }
     if (col.clubPur === 'porterie') {
       col.sallesAutorisees = ['jahan'];
