@@ -6,7 +6,7 @@
   <title>Super Chapelaine — Outils de gestion</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Contrail+One&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Bebas+Neue&family=Contrail+One&family=Permanent+Marker&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicon-16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
   <link rel="icon" type="image/png" sizes="48x48" href="assets/img/favicon-48.png">
@@ -15,30 +15,28 @@
 </head>
 <body>
 
-  <!-- ===== NAVIGATION PRINCIPALE ===== -->
-  <nav>
-    <div class="nav-left">
-      <div class="nav-clubs">
-        <span class="nav-club">Super Chapelaine</span>
+  <!-- ===== EN-TÊTE UNIQUE STICKY (MODE CLAIR IDENTITÉ PORTES DE L'ERDRE v2.2) ===== -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <img src="assets/img/logo-alliance-light-bg.png" alt="Alliance Portes de l'Erdre" class="topbar-logo">
+      <div class="topbar-titles">
+        <span class="topbar-title">Super Chapelaine</span>
+        <span class="topbar-sub">Portes de l'Erdre</span>
       </div>
-      <div class="nav-title">Outils de gestion</div>
     </div>
-    <div class="nav-center">
-      <img src="assets/img/logo-chapelaine-handball.png" alt="La Chapelaine Handball" class="nav-logo">
-      <img src="assets/img/logo-porte-de-l-erdre-handball.png" alt="Portes de l'Erdre Alliance" class="nav-logo nav-logo--main">
-      <img src="assets/img/logo-porterie-handball.png" alt="Porterie Handball" class="nav-logo nav-logo--dark">
-    </div>
-    <div class="nav-right"></div>
-  </nav>
 
-  <!-- ===== MENU MODULES (ONGLETS PRINCIPAUX) ===== -->
-  <div class="menu-modules">
-    <div class="menu-module active" data-module="com-hebdo">Com Hebdo</div>
-    <div class="menu-module" data-module="planification">Planification</div>
-    <div class="menu-module" data-module="attestation">Attestations</div>
-    <div class="menu-module" data-module="frais-km">Frais km</div>
-    <div class="menu-module" data-module="assistance">Assistance</div>
-  </div>
+    <div class="menu-modules" role="tablist" aria-label="Modules">
+      <div class="menu-module active" data-module="com-hebdo" role="tab">Com Hebdo</div>
+      <div class="menu-module" data-module="planification" role="tab">Planification</div>
+      <div class="menu-module" data-module="attestation" role="tab">Attestations</div>
+      <div class="menu-module" data-module="frais-km" role="tab">Frais km</div>
+    </div>
+
+    <div class="topbar-badges">
+      <img src="assets/img/logo-chapelaine-handball.png" alt="La Chapelaine Handball" class="topbar-badge">
+      <img src="assets/img/logo-porterie-handball.png" alt="Porterie Handball" class="topbar-badge topbar-badge--round">
+    </div>
+  </header>
 
   <!-- ============================================================= -->
   <!-- MODULE PLANIFICATION SAISONNIÈRE                              -->
@@ -46,69 +44,65 @@
   <div class="module-content hidden" id="module-planification">
     <div class="container planif-container">
 
-      <!-- Barre d'actions principale -->
-      <div class="planif-toolbar">
+      <!-- Barre d'actions compacte & métriques -->
+      <div class="planif-header-bar">
         <div class="planif-toolbar-group">
           <button type="button" class="btn-generer planif-btn" id="planif-btn-proposer">
-            ⚡ Proposer les conclusions
+            ⚡ Proposer
           </button>
-          <button type="button" class="planif-btn planif-btn--secondary" id="planif-btn-effacer-props">
-            Effacer propositions auto
-          </button>
-        </div>
-        <div class="planif-toolbar-group">
           <button type="button" class="btn-sheets planif-btn" id="planif-btn-export-sheets">
-            Exporter vers Google Sheets
+            Exporter Sheets
           </button>
           <button type="button" class="planif-btn planif-btn--sheets-load" id="planif-btn-charger-sheets">
-            Charger depuis Google Sheets
+            Charger Sheets
           </button>
+          <details class="planif-outils-menu" id="planif-outils-menu">
+            <summary class="planif-btn planif-btn--secondary">⋯ Outils &amp; données</summary>
+            <div class="planif-outils-dropdown">
+              <button type="button" class="planif-menu-item" id="planif-btn-effacer-props">
+                Effacer propositions auto
+              </button>
+              <label class="planif-menu-item" for="planif-csv-input">
+                📂 Importer CSV
+                <input type="file" id="planif-csv-input" accept=".csv,.txt" multiple hidden>
+              </label>
+              <button type="button" class="planif-menu-item" id="planif-btn-export-json">
+                Export JSON
+              </button>
+              <label class="planif-menu-item" for="planif-json-input">
+                Import JSON
+                <input type="file" id="planif-json-input" accept=".json" hidden>
+              </label>
+              <button type="button" class="planif-menu-item planif-menu-item--danger" id="planif-btn-reset" title="Revenir à la configuration initiale 2026-2027">
+                Réinitialiser
+              </button>
+            </div>
+          </details>
         </div>
-        <div class="planif-toolbar-group">
-          <label class="planif-btn planif-btn--secondary" for="planif-csv-input">
-            📂 Importer CSV
-            <input type="file" id="planif-csv-input" accept=".csv,.txt" multiple hidden>
-          </label>
-          <button type="button" class="planif-btn planif-btn--secondary" id="planif-btn-export-json">
-            Export JSON
-          </button>
-          <label class="planif-btn planif-btn--secondary" for="planif-json-input">
-            Import JSON
-            <input type="file" id="planif-json-input" accept=".json" hidden>
-          </label>
-          <button type="button" class="planif-btn planif-btn--danger" id="planif-btn-reset" title="Revenir à la configuration initiale 2026-2027">
-            Réinitialiser
-          </button>
-        </div>
+        <div class="planif-stats-row" id="planif-stats"></div>
       </div>
 
-      <!-- Bandeau de statut & métriques -->
-      <div class="planif-stats-row" id="planif-stats"></div>
       <div class="planif-statut-sync hidden" id="planif-statut-sync" role="status"></div>
       <div class="planif-alerte-9h hidden" id="planif-alerte-9h" role="alert"></div>
 
-      <!-- Sous-onglets du module Planification -->
+      <!-- 5 vues principales du module Planification -->
       <div class="sub-tabs planif-sub-tabs">
-        <div class="sub-tab planif-tab active" data-planif-tab="calendrier">Calendrier saisonnier</div>
+        <div class="sub-tab planif-tab active" data-planif-tab="calendrier">Calendrier</div>
         <div class="sub-tab planif-tab" data-planif-tab="equite">Équilibrage</div>
-        <div class="sub-tab planif-tab" data-planif-tab="ligne3">Contraintes</div>
-        <div class="sub-tab planif-tab" data-planif-tab="weekends">Week-ends &amp; Salles</div>
-        <div class="sub-tab planif-tab" data-planif-tab="regles">Règles du moteur</div>
+        <div class="sub-tab planif-tab" data-planif-tab="conclusions">Conclusions</div>
         <div class="sub-tab planif-tab" data-planif-tab="kifekoi">Kifekoi</div>
-        <div class="sub-tab planif-tab" data-planif-tab="conclusions-laurent">Conclusions Laurent</div>
-        <div class="sub-tab planif-tab" data-planif-tab="conclusions-christophe">Conclusions Christophe</div>
-        <div class="sub-tab planif-tab" data-planif-tab="conclusions-treillieres">Conclusions Treillières</div>
+        <div class="sub-tab planif-tab" data-planif-tab="parametres">Paramètres</div>
       </div>
 
       <!-- VUE 1 : CALENDRIER SAISONNIER -->
-      <div class="planif-panel" id="planif-panel-calendrier">
+      <div class="planif-panel planif-panel--main" id="planif-panel-calendrier">
         <div class="planif-filtres">
           <label class="planif-filtre-item">
             Phase
             <select id="planif-filtre-phase">
-              <option value="toutes" selected>Toute la saison (2026-2027)</option>
-              <option value="1">Phase 1 (Sep–Déc 2026)</option>
-              <option value="2">Phase 2 (Jan–Juin 2027)</option>
+              <option value="toutes" selected>Toute la saison</option>
+              <option value="1">Phase 1 (Sep–Déc)</option>
+              <option value="2">Phase 2 (Jan–Juin)</option>
             </select>
           </label>
           <label class="planif-filtre-item">
@@ -127,66 +121,78 @@
           <button type="button" class="planif-btn planif-btn--secondary hidden" id="planif-btn-fermer-verif">
             ✕ Fermer vérification
           </button>
-          <span class="planif-filtre-aide">
-            Cliquez sur une cellule pour inspecter/forcer (commentaire obligatoire), sur la ligne 3 pour éditer les contraintes de la catégorie, ou sur une semaine pour configurer coupes/reports et indisponibilités.
-          </span>
+          <span class="planif-aide-icone" title="Cliquez sur une cellule pour inspecter/forcer (commentaire obligatoire), sur la ligne 3 pour éditer les contraintes, ou sur une semaine pour configurer coupes/reports et indisponibilités.">?</span>
         </div>
         <div class="planif-verif-bandeau hidden" id="planif-verif-bandeau" role="status"></div>
         <div class="planif-matrice-wrap" id="planif-matrice-wrap">
           <div class="empty-state">Chargement du jeu de données par défaut (export-0.csv à export-5.csv)…</div>
         </div>
-        <div class="planif-legende-wrap" id="planif-legende"></div>
+        <details class="planif-legende-details">
+          <summary>Légende du calendrier (ligne 48)</summary>
+          <div class="planif-legende-wrap" id="planif-legende"></div>
+        </details>
       </div>
 
       <!-- VUE 2 : ÉQUILIBRAGE -->
-      <div class="planif-panel hidden" id="planif-panel-equite">
+      <div class="planif-panel planif-panel--main hidden" id="planif-panel-equite">
         <div id="planif-equite-contenu"></div>
       </div>
 
-      <!-- VUE 3 : CONTRAINTES -->
-      <div class="planif-panel hidden" id="planif-panel-ligne3">
-        <div id="planif-ligne3-contenu"></div>
+      <!-- VUE 3 : CONCLUSIONS (regroupe Laurent / Christophe / Treillières) -->
+      <div class="planif-panel planif-panel--main hidden" id="planif-panel-conclusions">
+        <div class="planif-segment-tabs" role="tablist" aria-label="Vues de conclusions">
+          <button type="button" class="planif-segment-tab active" data-concl-vue="laurent" role="tab">
+            Laurent · Chapelaine <span class="planif-segment-count" id="planif-count-laurent">0</span>
+          </button>
+          <button type="button" class="planif-segment-tab" data-concl-vue="christophe" role="tab">
+            Christophe · Porterie <span class="planif-segment-count" id="planif-count-christophe">0</span>
+          </button>
+          <button type="button" class="planif-segment-tab" data-concl-vue="treillieres" role="tab">
+            Treillières · Olympie <span class="planif-segment-count" id="planif-count-treillieres">0</span>
+          </button>
+        </div>
+        <div class="planif-sub-panel" id="planif-panel-conclusions-laurent">
+          <div id="planif-conclusions-laurent-contenu"></div>
+        </div>
+        <div class="planif-sub-panel hidden" id="planif-panel-conclusions-christophe">
+          <div id="planif-conclusions-christophe-contenu"></div>
+        </div>
+        <div class="planif-sub-panel hidden" id="planif-panel-conclusions-treillieres">
+          <div id="planif-conclusions-treillieres-contenu"></div>
+        </div>
       </div>
 
-      <!-- VUE 4 : WEEK-ENDS & INDISPONIBILITÉS SALLES -->
-      <div class="planif-panel hidden" id="planif-panel-weekends">
-        <div id="planif-weekends-contenu"></div>
-      </div>
-
-      <!-- VUE 5 : RÈGLES ÉVOLUTIVES DU MOTEUR -->
-      <div class="planif-panel hidden" id="planif-panel-regles">
-        <div id="planif-regles-contenu"></div>
-      </div>
-
-      <!-- VUE 6 : PRÉVISUALISATION KIFEKOI -->
-      <div class="planif-panel hidden" id="planif-panel-kifekoi">
+      <!-- VUE 4 : PRÉVISUALISATION KIFEKOI -->
+      <div class="planif-panel planif-panel--main hidden" id="planif-panel-kifekoi">
         <div class="planif-filtres">
-          <button type="button" class="planif-btn planif-btn--secondary" id="planif-kifekoi-prec">◀ Précédent</button>
+          <button type="button" class="planif-btn planif-btn--secondary" id="planif-kifekoi-prec">◀ Préc.</button>
           <label class="planif-filtre-item">
             Week-end
             <select id="planif-kifekoi-semaine"></select>
           </label>
-          <button type="button" class="planif-btn planif-btn--secondary" id="planif-kifekoi-suiv">Suivant ▶</button>
-          <button type="button" class="btn-generer planif-btn" id="planif-kifekoi-export-pdf-futur">📄 Exporter PDF (semaines futures)</button>
+          <button type="button" class="planif-btn planif-btn--secondary" id="planif-kifekoi-suiv">Suiv. ▶</button>
+          <button type="button" class="btn-generer planif-btn" id="planif-kifekoi-export-pdf-futur">📄 Exporter PDF (futures)</button>
           <span class="planif-filtre-aide" id="planif-kifekoi-resume"></span>
-          <span class="planif-filtre-aide">Cliquez sur une ligne pour modifier le créneau ou inverser avec un autre match.</span>
         </div>
         <div id="planif-kifekoi-contenu"></div>
       </div>
 
-      <!-- VUE 7 : CONCLUSIONS LAURENT -->
-      <div class="planif-panel hidden" id="planif-panel-conclusions-laurent">
-        <div id="planif-conclusions-laurent-contenu"></div>
-      </div>
-
-      <!-- VUE 8 : CONCLUSIONS CHRISTOPHE -->
-      <div class="planif-panel hidden" id="planif-panel-conclusions-christophe">
-        <div id="planif-conclusions-christophe-contenu"></div>
-      </div>
-
-      <!-- VUE 9 : CONCLUSIONS TREILLIÈRES -->
-      <div class="planif-panel hidden" id="planif-panel-conclusions-treillieres">
-        <div id="planif-conclusions-treillieres-contenu"></div>
+      <!-- VUE 5 : PARAMÈTRES (regroupe Contraintes / Week-ends & Salles / Règles moteur) -->
+      <div class="planif-panel planif-panel--main hidden" id="planif-panel-parametres">
+        <div class="planif-segment-tabs" role="tablist" aria-label="Sous-sections paramètres">
+          <button type="button" class="planif-segment-tab active" data-param-vue="ligne3" role="tab">Contraintes (Ligne 3)</button>
+          <button type="button" class="planif-segment-tab" data-param-vue="weekends" role="tab">Week-ends &amp; Salles</button>
+          <button type="button" class="planif-segment-tab" data-param-vue="regles" role="tab">Règles du moteur</button>
+        </div>
+        <div class="planif-sub-panel" id="planif-panel-ligne3">
+          <div id="planif-ligne3-contenu"></div>
+        </div>
+        <div class="planif-sub-panel hidden" id="planif-panel-weekends">
+          <div id="planif-weekends-contenu"></div>
+        </div>
+        <div class="planif-sub-panel hidden" id="planif-panel-regles">
+          <div id="planif-regles-contenu"></div>
+        </div>
       </div>
 
     </div>
@@ -515,19 +521,6 @@
         </div>
       </div>
 
-    </div>
-  </div>
-
-  <!-- ============================================================= -->
-  <!-- MODULE ASSISTANCE                                             -->
-  <!-- ============================================================= -->
-  <div class="module-content hidden" id="module-assistance">
-    <div class="container">
-      <div class="module-placeholder">
-        <span class="module-placeholder-icon">🚧</span>
-        <h2>Assistance membres</h2>
-        <p>Module en cours de développement</p>
-      </div>
     </div>
   </div>
 

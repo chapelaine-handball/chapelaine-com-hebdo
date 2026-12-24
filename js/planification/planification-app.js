@@ -35,6 +35,7 @@ import {
 } from './moteur-planification.js';
 import {
   echapperHtml,
+  filtrerMatchsConclusions,
   genererCsvConclusions,
   rendreConclusionsHtml,
   rendreEditeurLigne3Html,
@@ -62,6 +63,8 @@ const etat = {
   config: null,
   modele: null,
   ongletActif: 'calendrier',
+  vueConclusionsActive: 'laurent',
+  vueParametresActive: 'ligne3',
   colonneEdit: 'SF-1',
   semaineEdit: '2027-12',
   semaineKifekoi: '',
@@ -152,8 +155,28 @@ function activerOnglet(nom) {
   document.querySelectorAll('#module-planification .planif-tab').forEach((t) => {
     t.classList.toggle('active', t.dataset.planifTab === nom);
   });
-  document.querySelectorAll('#module-planification .planif-panel').forEach((p) => {
+  document.querySelectorAll('#module-planification .planif-panel--main').forEach((p) => {
     p.classList.toggle('hidden', p.id !== `planif-panel-${nom}`);
+  });
+}
+
+function activerSousVueConclusions(vue) {
+  etat.vueConclusionsActive = vue;
+  document.querySelectorAll('#module-planification [data-concl-vue]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.conclVue === vue);
+  });
+  ['laurent', 'christophe', 'treillieres'].forEach((id) => {
+    document.getElementById(`planif-panel-conclusions-${id}`)?.classList.toggle('hidden', id !== vue);
+  });
+}
+
+function activerSousVueParametres(vue) {
+  etat.vueParametresActive = vue;
+  document.querySelectorAll('#module-planification [data-param-vue]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.paramVue === vue);
+  });
+  ['ligne3', 'weekends', 'regles'].forEach((id) => {
+    document.getElementById(`planif-panel-${id}`)?.classList.toggle('hidden', id !== vue);
   });
 }
 
@@ -252,6 +275,10 @@ function exporterConclusionsCsv(typeVue) {
 function rendrePanneauConclusions(typeVue) {
   const el = document.getElementById(`planif-conclusions-${typeVue}-contenu`);
   if (!el || !etat.modele || !etat.config) return;
+  const compteurEl = document.getElementById(`planif-count-${typeVue}`);
+  if (compteurEl) {
+    compteurEl.textContent = String(filtrerMatchsConclusions(etat.modele, typeVue).length);
+  }
   const filtres = etat.filtresConclusions[typeVue];
   el.innerHTML = rendreConclusionsHtml(etat.modele, etat.config, typeVue, filtres);
 
@@ -316,14 +343,16 @@ function brancherInteractionsMatrice(conteneur) {
     el.addEventListener('click', () => {
       etat.colonneEdit = el.dataset.actionCol;
       rendrePanneauLigne3();
-      activerOnglet('ligne3');
+      activerOnglet('parametres');
+      activerSousVueParametres('ligne3');
     });
   });
   conteneur.querySelectorAll('[data-action-sem]').forEach((el) => {
     el.addEventListener('click', () => {
       etat.semaineEdit = el.dataset.actionSem;
       rendrePanneauWeekends();
-      activerOnglet('weekends');
+      activerOnglet('parametres');
+      activerSousVueParametres('weekends');
     });
   });
   conteneur.querySelectorAll('[data-action-cell]').forEach((el) => {
@@ -881,9 +910,28 @@ export function initialiserPlanification() {
     }
   });
 
-  // Navigation sous-onglets
+  // Navigation sous-onglets (5 vues principales + sous-vues Conclusions / Paramètres)
   conteneur.querySelectorAll('.planif-tab').forEach((tab) => {
     tab.addEventListener('click', () => activerOnglet(tab.dataset.planifTab));
+  });
+  conteneur.querySelectorAll('[data-concl-vue]').forEach((btn) => {
+    btn.addEventListener('click', () => activerSousVueConclusions(btn.dataset.conclVue));
+  });
+  conteneur.querySelectorAll('[data-param-vue]').forEach((btn) => {
+    btn.addEventListener('click', () => activerSousVueParametres(btn.dataset.paramVue));
+  });
+
+  // Refermer le menu Outils & données après une action
+  const menuOutils = document.getElementById('planif-outils-menu');
+  menuOutils?.querySelectorAll('button, input').forEach((ctrl) => {
+    ctrl.addEventListener(ctrl.tagName === 'INPUT' ? 'change' : 'click', () => {
+      menuOutils.removeAttribute('open');
+    });
+  });
+  document.addEventListener('click', (e) => {
+    if (menuOutils?.hasAttribute('open') && !menuOutils.contains(e.target)) {
+      menuOutils.removeAttribute('open');
+    }
   });
 
   // Filtres
