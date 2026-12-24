@@ -17,7 +17,7 @@ L'architecture repose sur des principes simples :
 
 ```mermaid
 flowchart TD
-    ENTREE["index.html<br/>En-tête unique sticky (52px)<br/>Charte claire identite-portes-erdre v2.2"]
+    ENTREE["index.html<br/>En-tête unique sticky (52px)<br/>Charte sombre identite-portes-erdre v2.2"]
     ENTREE --> APP["js/app.js<br/>Routeur & contrôleur principal"]
 
     APP --> MOD_ATT["Module Attestation<br/>js/attestation/"]

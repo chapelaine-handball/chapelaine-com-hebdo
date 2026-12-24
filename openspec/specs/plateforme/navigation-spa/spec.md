@@ -7,11 +7,11 @@ Cette capacité définit l'architecture globale d'application web mono-page (SPA
 ## Requirements
 
 ### Requirement: Affichage de l'en-tête identitaire de l'alliance de clubs
-L'application SHALL afficher en permanence un en-tête unique compact (`sticky`) en mode clair présentant le logo Alliance fond clair (`logo-alliance-light-bg.png`), le titre `Super Chapelaine`, la navigation vers les 4 modules opérationnels et les blasons partenaires (`La Chapelaine Handball`, `Porterie Handball`).
+L'application SHALL afficher en permanence un en-tête unique compact (`sticky`) en thème sombre présentant le logo Alliance fond sombre (`logo-alliance-dark-bg.png`), le titre `Super Chapelaine`, la navigation vers les 4 modules opérationnels et les blasons partenaires (`La Chapelaine Handball`, `Porterie Handball`).
 
 #### Scenario: Ouverture initiale de l'application
 - **WHEN** l'utilisateur ouvre l'application dans son navigateur
-- **THEN** la barre de navigation unique sticky en mode clair affiche `logo-alliance-light-bg.png`, l'intitulé `Super Chapelaine`, les onglets `Com Hebdo`, `Planification`, `Attestations`, `Frais km` et les blasons partenaires compacts
+- **THEN** la barre de navigation unique sticky en thème sombre affiche `logo-alliance-dark-bg.png`, l'intitulé `Super Chapelaine`, les onglets `Com Hebdo`, `Planification`, `Attestations`, `Frais km` et les blasons partenaires compacts
 
 ### Requirement: Navigation par onglets entre les modules sans rechargement de page
 Le système SHALL proposer 4 onglets principaux (`Com Hebdo`, `Planification`, `Attestations`, `Frais km`) permettant de basculer instantanément d'un module à l'autre en affichant uniquement le conteneur du module sélectionné et en masquant les autres, tout en préservant en mémoire et dans le DOM l'état courant des modules déjà utilisés durant la session.
@@ -35,9 +35,9 @@ Au chargement du DOM, le contrôleur principal SHALL initialiser de manière ind
 - **WHEN** la page `index.html` est chargée
 - **THEN** les 4 modules opérationnels sont initialisés sans erreur console et aucun onglet ni conteneur `Assistance` n'est présent dans l'interface
 
-### Requirement: Charte graphique claire identite-portes-erdre v2.2
-L'interface SHALL appliquer la charte claire `identite-portes-erdre` v2.2 : fond `#F8FAFC`, cartes `#FFFFFF`, sous-surfaces `#F1F5F9`, couleurs officielles (`#36A611`, `#F69200`, `#7C3AED`, `#418AB3`, `#111827`, `#5E5E5E`), aplats sans bordure `solid` décorative ni barre épaisse colorée, arrondis `4px`–`12px` et polices `Barlow`/`Bebas Neue`/`Contrail One`. Les visuels Instagram (`#000000`) et la matrice `Calendrier 26-27` (ligne `48`) restent préservés.
+### Requirement: Charte graphique sombre identite-portes-erdre v2.2
+L'interface SHALL appliquer la charte `identite-portes-erdre` v2.2 en thème sombre : fond `#0B0E14`, cartes `#141923`, sous-surfaces `#1C2331`, accents officiels (`#36A611`/`#A4D233`, `#F69200`/`#FEC306`, `#7C3AED`, `#418AB3`), aplats sans bordure `solid` décorative ni barre épaisse, arrondis `4px`–`12px` et polices `Barlow`/`Bebas Neue`/`Contrail One`/`Permanent Marker`. Les visuels Instagram (`#000000`) et la matrice `Calendrier 26-27` restent préservés.
 
-#### Scenario: Affichage compact en mode clair et accent dynamique Frais km
+#### Scenario: Affichage compact en thème sombre et accent dynamique Frais km
 - **WHEN** l'utilisateur parcourt les 4 modules et sélectionne `La Chapelaine Handball` puis `Porterie Handball` dans `Frais km`
-- **THEN** l'interface adopte le mode clair compact sans bordure `solid` ni barre épaisse décorative, `Frais km` bascule son accent entre `#36A611` et `#F69200`, et les visuels Instagram conservent leur fond `#000000`
+- **THEN** l'interface adopte le thème sombre compact sans bordure `solid` ni barre épaisse décorative, `Frais km` bascule son accent entre `#36A611`/`#A4D233` et `#F69200`/`#FEC306`, et les visuels Instagram conservent leur fond `#000000`
