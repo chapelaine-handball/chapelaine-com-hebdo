@@ -1,5 +1,5 @@
 /* ============================================================= */
-/* SUPER CHAPELAINE — Charte claire identite-portes-erdre v2.2   */
+/* SUPER CHAPELAINE — Charte sombre identite-portes-erdre v2.2   */
 /* Déclinaison compacte : aplats contrastés sans bordure solid   */
 /* décorative ni barre épaisse colorée, arrondis 4px–12px,       */
 /* polices exclusives Barlow / Bebas Neue / Contrail One /       */
@@ -13,47 +13,54 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  /* Surfaces claires */
-  --surface-page: #f8fafc;
-  --surface-card: #ffffff;
-  --surface-sub: #f1f5f9;
-  --surface-hover: #e2e8f0;
+  color-scheme: dark;
+
+  /* Surfaces sombres étagées */
+  --surface-page: #0b0e14;
+  --surface-card: #141923;
+  --surface-sub: #1c2331;
+  --surface-hover: #252f42;
 
   /* Alias de compatibilité */
-  --dark: #f8fafc;
-  --dark2: #ffffff;
-  --dark3: #f1f5f9;
-  --border: #e5e7eb;
+  --dark: #0b0e14;
+  --dark2: #141923;
+  --dark3: #1c2331;
+  --border: rgba(255, 255, 255, .08);
 
   /* Textes */
-  --text: #111827;
-  --muted: #5e5e5e;
+  --text: #f8fafc;
+  --muted: #94a3b8;
 
-  /* Couleurs officielles identite-portes-erdre */
+  /* Couleurs officielles identite-portes-erdre & encres lumineuses */
   --green: #36a611;
-  --green-tint: #f1f9ee;
+  --green-ink: #a4d233;
+  --green-tint: rgba(54, 166, 17, .18);
   --orange: #f69200;
-  --orange-tint: #fff8eb;
+  --orange-ink: #fec306;
+  --orange-tint: rgba(246, 146, 0, .18);
   --gold: #fec306;
   --purple: #7c3aed;
-  --purple-tint: #f5f3ff;
+  --purple-ink: #c4b5fd;
+  --purple-tint: rgba(124, 58, 237, .2);
   --blue: #418ab3;
-  --blue-tint: #eff6fa;
+  --blue-ink: #7dd3fc;
+  --blue-tint: rgba(65, 138, 179, .2);
   --danger: #ef4444;
   --danger-dark: #dc2626;
-  --danger-tint: #fef2f2;
-  --warn-tint: #fffbeb;
-  --warn-text: #92400e;
+  --danger-ink: #fca5a5;
+  --danger-tint: rgba(239, 68, 68, .18);
+  --warn-tint: rgba(254, 195, 6, .16);
+  --warn-text: #fde68a;
 
   /* Rayons réduits v2.2 */
   --radius: 8px;
   --radius-sm: 5px;
   --radius-pill: 12px;
 
-  /* Ombres subtiles de séparation (remplacent les bordures solid) */
-  --shadow-card: 0 1px 3px rgba(17, 24, 39, .06), 0 0 0 1px rgba(17, 24, 39, .04);
-  --shadow-bar: 0 1px 4px rgba(17, 24, 39, .08);
-  --shadow-pop: 0 8px 24px rgba(17, 24, 39, .14), 0 0 0 1px rgba(17, 24, 39, .05);
+  /* Ombres de séparation en thème sombre (sans bordures solid) */
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, .38), 0 0 0 1px rgba(255, 255, 255, .05);
+  --shadow-bar: 0 2px 10px rgba(0, 0, 0, .5);
+  --shadow-pop: 0 12px 28px rgba(0, 0, 0, .62), 0 0 0 1px rgba(255, 255, 255, .08);
 
   /* Polices verrouillées v2.2 */
   --font-body: 'Barlow', sans-serif;
@@ -157,7 +164,7 @@ textarea {
 
   &.active {
     background: var(--green-tint);
-    color: var(--green);
+    color: var(--green-ink);
   }
 }
 
@@ -213,7 +220,7 @@ textarea {
 
 .dropzone {
   background: var(--surface-card);
-  border: 1px dashed #cbd5e1;
+  border: 1px dashed rgba(255, 255, 255, .18);
   border-radius: var(--radius);
   display: flex;
   flex-direction: row;
@@ -303,7 +310,7 @@ textarea {
 
 .badge-semaine {
   background: var(--orange-tint);
-  color: #b45309;
+  color: var(--orange-ink);
   border-radius: var(--radius-sm);
   padding: 3px 8px;
   font-size: 11px;
@@ -342,7 +349,7 @@ select option.semaine-passee {
 
   &.alert--urgent {
     background: var(--danger-tint);
-    color: #7f1d1d;
+    color: var(--danger-ink);
   }
 
   &.alert--preavis {
@@ -364,7 +371,7 @@ select option.semaine-passee {
   & .alert-title {
     font-size: 14px;
     font-weight: 700;
-    color: var(--danger-dark);
+    color: var(--danger-ink);
     margin-bottom: 2px;
   }
 
@@ -403,7 +410,7 @@ select option.semaine-passee {
 
   &:hover {
     background: var(--danger-tint);
-    color: var(--danger-dark);
+    color: var(--danger-ink);
   }
 }
 
@@ -432,9 +439,9 @@ select option.semaine-passee {
   & tbody tr {
     transition: background .1s;
 
-    &:nth-child(even) { background: rgba(241, 245, 249, .55); }
+    &:nth-child(even) { background: rgba(255, 255, 255, .03); }
     &:hover { background: var(--surface-sub); }
-    &.row-urgent { background: rgba(239, 68, 68, .08); }
+    &.row-urgent { background: rgba(239, 68, 68, .14); }
   }
 
   & td {
@@ -463,12 +470,12 @@ select option.semaine-passee {
   white-space: nowrap;
 
   &--urgent {
-    background: #fee2e2;
-    color: var(--danger-dark);
+    background: var(--danger-tint);
+    color: var(--danger-ink);
   }
 
   &--preavis {
-    background: #fef3c7;
+    background: var(--warn-tint);
     color: var(--warn-text);
   }
 }
@@ -481,7 +488,7 @@ select option.semaine-passee {
 
 .badge-manquant {
   background: var(--orange-tint);
-  color: #b45309;
+  color: var(--orange-ink);
   border-radius: 4px;
   padding: 1px 6px;
   font-size: 11px;
@@ -592,13 +599,13 @@ select option.semaine-passee {
     }
 
     &.active {
-      background: #111827;
-      color: #ffffff;
+      background: #f8fafc;
+      color: #0b0e14;
     }
 
     &.coutanciere {
       &.active, &:hover {
-        color: #166534;
+        color: var(--green-ink);
         background: var(--green-tint);
       }
       &.active {
@@ -609,7 +616,7 @@ select option.semaine-passee {
 
     &.jahan {
       &.active, &:hover {
-        color: #9a3412;
+        color: var(--orange-ink);
         background: var(--orange-tint);
       }
       &.active {
@@ -620,7 +627,7 @@ select option.semaine-passee {
 
     &.olympie {
       &.active, &:hover {
-        color: #5b21b6;
+        color: var(--purple-ink);
         background: var(--purple-tint);
       }
       &.active {
@@ -631,7 +638,7 @@ select option.semaine-passee {
 
     &.exterieur {
       &.active, &:hover {
-        color: #1e40af;
+        color: var(--blue-ink);
         background: var(--blue-tint);
       }
       &.active {
@@ -657,8 +664,8 @@ select option.semaine-passee {
         color: var(--text);
       }
       &.active {
-        background: #111827;
-        color: #ffffff;
+        background: #f8fafc;
+        color: #0b0e14;
       }
     }
   }
@@ -693,7 +700,7 @@ select option.semaine-passee {
   gap: 10px;
 }
 
-/* ===== KIFEKOI (MODE CLAIR COMPACT) ===== */
+/* ===== KIFEKOI (THÈME SOMBRE COMPACT) ===== */
 .kifekoi-block {
   background: var(--surface-card);
   border-radius: var(--radius);
@@ -702,27 +709,27 @@ select option.semaine-passee {
   box-shadow: var(--shadow-card);
 
   &.coutanciere {
-    & .kifekoi-day { background: var(--green-tint); color: #166534; }
+    & .kifekoi-day { background: var(--green-tint); color: var(--green-ink); }
     & .venue-dot { background: var(--green); }
-    & .time-badge { background: var(--green-tint); color: #166534; }
+    & .time-badge { background: var(--green-tint); color: var(--green-ink); }
   }
 
   &.jahan {
-    & .kifekoi-day { background: var(--orange-tint); color: #9a3412; }
+    & .kifekoi-day { background: var(--orange-tint); color: var(--orange-ink); }
     & .venue-dot { background: var(--orange); }
-    & .time-badge { background: var(--orange-tint); color: #9a3412; }
+    & .time-badge { background: var(--orange-tint); color: var(--orange-ink); }
   }
 
   &.olympie {
-    & .kifekoi-day { background: var(--purple-tint); color: #5b21b6; }
+    & .kifekoi-day { background: var(--purple-tint); color: var(--purple-ink); }
     & .venue-dot { background: var(--purple); }
-    & .time-badge { background: var(--purple-tint); color: #5b21b6; }
+    & .time-badge { background: var(--purple-tint); color: var(--purple-ink); }
   }
 
   &.exterieur {
-    & .kifekoi-day { background: var(--blue-tint); color: #0c4a6e; }
+    & .kifekoi-day { background: var(--blue-tint); color: var(--blue-ink); }
     & .venue-dot { background: var(--blue); }
-    & .time-badge { background: var(--blue-tint); color: #0c4a6e; }
+    & .time-badge { background: var(--blue-tint); color: var(--blue-ink); }
   }
 
   &.pending {
@@ -767,7 +774,7 @@ select option.semaine-passee {
     font-size: 12.5px;
 
     & thead th {
-      background: #f8fafc;
+      background: var(--surface-sub);
       padding: 6px 10px;
       text-align: left;
       font-size: 10.5px;
@@ -779,7 +786,7 @@ select option.semaine-passee {
 
     & tbody tr {
       transition: background .1s;
-      &:nth-child(even) { background: rgba(241, 245, 249, .5); }
+      &:nth-child(even) { background: rgba(255, 255, 255, .03); }
       &:hover { background: var(--surface-sub); }
     }
 
@@ -790,7 +797,7 @@ select option.semaine-passee {
 
     & .team-home { font-weight: 700; color: var(--text); }
     & .team-away { color: var(--muted); }
-    & .cell-empty { color: #cbd5e1; font-size: 11px; }
+    & .cell-empty { color: rgba(255, 255, 255, .28); font-size: 11px; }
   }
 }
 
@@ -968,8 +975,8 @@ select option.semaine-passee {
 }
 
 /* Couleurs d'accent utilitaires */
-.accent-orange { color: var(--orange); }
-.accent-green { color: var(--green); }
+.accent-orange { color: var(--orange-ink); }
+.accent-green { color: var(--green-ink); }
 
 /* ===== BADGE DÉSIGNÉ & HORAIRE ===== */
 .badge-designe {
@@ -977,7 +984,7 @@ select option.semaine-passee {
   font-size: 10px;
   font-weight: 700;
   background: var(--orange-tint);
-  color: #b45309;
+  color: var(--orange-ink);
   border-radius: 4px;
   padding: 1px 5px;
   vertical-align: middle;
@@ -985,7 +992,7 @@ select option.semaine-passee {
 
 .time-badge {
   background: var(--green-tint);
-  color: #166534;
+  color: var(--green-ink);
   border-radius: 4px;
   padding: 2px 7px;
   font-size: 11.5px;
@@ -1031,7 +1038,7 @@ select option.semaine-passee {
 
   & tbody tr {
     transition: background .1s;
-    &:nth-child(even) { background: rgba(241, 245, 249, .5); }
+    &:nth-child(even) { background: rgba(255, 255, 255, .03); }
     &:hover { background: var(--surface-sub); }
   }
 
@@ -1051,9 +1058,22 @@ select option.semaine-passee {
   }
 }
 
+.att-input-tarif {
+  width: 85px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: var(--surface-sub);
+  color: var(--text);
+  font-weight: 700;
+  text-align: right;
+
+  &:focus { outline: 2px solid rgba(54, 166, 17, .45); }
+}
+
 .badge-tarif {
   background: var(--green-tint);
-  color: #166534;
+  color: var(--green-ink);
   border-radius: 4px;
   padding: 2px 7px;
   font-weight: 700;
@@ -1083,7 +1103,7 @@ select option.semaine-passee {
   transition: filter .15s, transform .1s;
 
   &:hover:not(:disabled) {
-    filter: brightness(0.93);
+    filter: brightness(1.08);
   }
 
   &:disabled {
@@ -1096,13 +1116,13 @@ select option.semaine-passee {
 #module-frais-km {
   --fkm-accent: var(--green);
   --fkm-tint: var(--green-tint);
-  --fkm-ink: #166534;
+  --fkm-ink: var(--green-ink);
 }
 
 #module-frais-km[data-fkm-club="porterie"] {
   --fkm-accent: var(--orange);
   --fkm-tint: var(--orange-tint);
-  --fkm-ink: #9a3412;
+  --fkm-ink: var(--orange-ink);
 }
 
 #module-frais-km .btn-generer {
@@ -1347,7 +1367,7 @@ select option.semaine-passee {
 
   & .fkm-pill-count {
     font-size: 10.5px;
-    background: rgba(17, 24, 39, .08);
+    background: rgba(255, 255, 255, .1);
     padding: 0 5px;
     border-radius: 8px;
   }
@@ -1382,7 +1402,7 @@ select option.semaine-passee {
 
   & tbody tr {
     transition: background .1s;
-    &:nth-child(even) { background: rgba(241, 245, 249, .5); }
+    &:nth-child(even) { background: rgba(255, 255, 255, .03); }
     &:hover { background: var(--surface-sub); }
     &.fkm-row-selected { background: var(--fkm-tint); }
   }
@@ -1475,10 +1495,10 @@ select option.semaine-passee {
       margin-top: 3px;
     }
 
-    &--green { color: var(--green); }
+    &--green { color: var(--green-ink); }
   }
 
-  &--highlight .fkm-metric-value { color: var(--fkm-accent); }
+  &--highlight .fkm-metric-value { color: var(--fkm-ink); }
 }
 
 .fkm-generate-row {
@@ -1507,7 +1527,7 @@ select option.semaine-passee {
   font-size: 12.5px;
   line-height: 1.4;
 
-  & strong { color: #9a3412; }
+  & strong { color: var(--orange-ink); }
 }
 
 .fkm-alert-envoi-icon { font-size: 18px; flex-shrink: 0; }
@@ -1520,7 +1540,7 @@ select option.semaine-passee {
 
 .fkm-alert-envoi-disclaimer {
   font-size: 11.5px;
-  color: #7c2d12;
+  color: var(--muted);
 }
 
 /* ============================================================= */
@@ -1563,7 +1583,7 @@ select option.semaine-passee {
   cursor: pointer;
   transition: filter .15s, background .15s;
 
-  &:hover:not(:disabled) { filter: brightness(0.95); }
+  &:hover:not(:disabled) { filter: brightness(1.08); }
   &:disabled { opacity: .45; cursor: not-allowed; }
 }
 
@@ -1576,12 +1596,12 @@ select option.semaine-passee {
 
 .planif-btn--sheets-load {
   background: var(--blue-tint);
-  color: #0c4a6e;
+  color: var(--blue-ink);
 }
 
 .planif-btn--danger {
   background: var(--danger-tint);
-  color: var(--danger-dark);
+  color: var(--danger-ink);
 }
 
 /* Menu natif Outils & données */
@@ -1626,7 +1646,7 @@ select option.semaine-passee {
 
   &:hover { background: var(--surface-sub); }
   &--danger {
-    color: var(--danger-dark);
+    color: var(--danger-ink);
     &:hover { background: var(--danger-tint); }
   }
 }
@@ -1658,11 +1678,11 @@ select option.semaine-passee {
   }
 }
 
-.planif-stat-pill--conclu { background: var(--green-tint); color: #166534; & strong { color: #166534; } }
-.planif-stat-pill--propose { background: var(--blue-tint); color: #0c4a6e; & strong { color: #0c4a6e; } }
-.planif-stat-pill--force { background: var(--orange-tint); color: #9a3412; & strong { color: #9a3412; } }
+.planif-stat-pill--conclu { background: var(--green-tint); color: var(--green-ink); & strong { color: var(--green-ink); } }
+.planif-stat-pill--propose { background: var(--blue-tint); color: var(--blue-ink); & strong { color: var(--blue-ink); } }
+.planif-stat-pill--force { background: var(--orange-tint); color: var(--orange-ink); & strong { color: var(--orange-ink); } }
 .planif-stat-pill--planifier { background: var(--warn-tint); color: var(--warn-text); & strong { color: var(--warn-text); } }
-.planif-stat-pill--alerte { background: var(--danger-tint); color: var(--danger-dark); & strong { color: var(--danger-dark); } }
+.planif-stat-pill--alerte { background: var(--danger-tint); color: var(--danger-ink); & strong { color: var(--danger-ink); } }
 
 .planif-statut-sync {
   padding: 7px 12px;
@@ -1674,9 +1694,9 @@ select option.semaine-passee {
   box-shadow: var(--shadow-card);
 }
 
-.planif-statut-sync--ok { background: var(--green-tint); color: #166534; }
-.planif-statut-sync--warn { background: var(--orange-tint); color: #9a3412; }
-.planif-statut-sync--info { background: var(--blue-tint); color: #0c4a6e; }
+.planif-statut-sync--ok { background: var(--green-tint); color: var(--green-ink); }
+.planif-statut-sync--warn { background: var(--orange-tint); color: var(--orange-ink); }
+.planif-statut-sync--info { background: var(--blue-tint); color: var(--blue-ink); }
 
 .planif-alerte-9h {
   display: flex;
@@ -1750,7 +1770,7 @@ select option.semaine-passee {
 
 .planif-segment-tab.active .planif-segment-count {
   background: var(--green-tint);
-  color: #166534;
+  color: var(--green-ink);
 }
 
 .planif-filtres {
@@ -1991,15 +2011,15 @@ select option.semaine-passee {
   font-weight: 700;
 }
 
-.planif-verif-bandeau--alerte { background: var(--danger-tint); color: var(--danger-dark); }
-.planif-verif-bandeau--ok { background: var(--green-tint); color: #166534; }
+.planif-verif-bandeau--alerte { background: var(--danger-tint); color: var(--danger-ink); }
+.planif-verif-bandeau--ok { background: var(--green-tint); color: var(--green-ink); }
 
 .planif-modale-ecart {
   margin-bottom: 10px;
   padding: 9px 12px;
   border-radius: var(--radius-sm);
   background: var(--danger-tint);
-  color: #7f1d1d;
+  color: var(--danger-ink);
   font-size: 12.5px;
 }
 
@@ -2099,7 +2119,7 @@ select option.semaine-passee {
   }
 
   & tbody tr:nth-child(even) td {
-    background: rgba(241, 245, 249, .45);
+    background: rgba(255, 255, 255, .03);
   }
 }
 
@@ -2124,8 +2144,8 @@ select option.semaine-passee {
   font-weight: 700;
 }
 
-.planif-ecart--ok { background: var(--green-tint); color: #166534; }
-.planif-ecart--warn { background: var(--orange-tint); color: #9a3412; }
+.planif-ecart--ok { background: var(--green-tint); color: var(--green-ink); }
+.planif-ecart--warn { background: var(--orange-tint); color: var(--orange-ink); }
 
 .planif-editeur-header {
   display: flex;
@@ -2193,14 +2213,14 @@ select option.semaine-passee {
   font-weight: 700;
 }
 
-.planif-type-badge--dure { background: var(--danger-tint); color: var(--danger-dark); }
-.planif-type-badge--souple { background: var(--blue-tint); color: #0c4a6e; }
+.planif-type-badge--dure { background: var(--danger-tint); color: var(--danger-ink); }
+.planif-type-badge--souple { background: var(--blue-tint); color: var(--blue-ink); }
 
 /* ===== MODALE ===== */
 .planif-modale-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(17, 24, 39, .45);
+  background: rgba(0, 0, 0, .65);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2250,7 +2270,7 @@ select option.semaine-passee {
   padding: 8px 10px;
   border-radius: var(--radius-sm);
   background: var(--blue-tint);
-  color: #0c4a6e;
+  color: var(--blue-ink);
   font-size: 12.5px;
   margin-bottom: 8px;
 }
@@ -2267,7 +2287,7 @@ select option.semaine-passee {
   padding: 8px 10px;
   border-radius: var(--radius-sm);
   background: var(--danger-tint);
-  color: var(--danger-dark);
+  color: var(--danger-ink);
   font-size: 12px;
   white-space: pre-line;
 }
@@ -2297,7 +2317,7 @@ select option.semaine-passee {
 }
 
 .planif-occ-titre { font-weight: 700; color: var(--text); }
-.planif-occ-vide { color: #166534; }
+.planif-occ-vide { color: var(--green-ink); }
 
 /* Aperçu kifekoi du module Planification : lignes cliquables */
 #planif-kifekoi-contenu .kifekoi-table tr[data-cle] { cursor: pointer; }
@@ -2329,13 +2349,13 @@ select option.semaine-passee {
 }
 
 .planif-origine-badge--treillieres {
-  background: #ede9fe;
-  color: #5b21b6;
+  background: var(--purple-tint);
+  color: var(--purple-ink);
 }
 
 .planif-origine-badge--alliance-olympie {
-  background: #e0f2fe;
-  color: #075985;
+  background: var(--blue-tint);
+  color: var(--blue-ink);
 }
 
 .planif-conclusions-table tbody tr[data-action-cell] { cursor: pointer; }
@@ -2345,18 +2365,18 @@ select option.semaine-passee {
   background: var(--purple-tint);
 }
 .planif-conclusions-table tbody tr.planif-concl-ligne--treillieres:hover td {
-  background: #ede9fe;
+  background: rgba(124, 58, 237, .3);
 }
 
 .planif-conclusions-table tbody tr.planif-concl-ligne--alliance-olympie td {
   background: var(--blue-tint);
 }
 .planif-conclusions-table tbody tr.planif-concl-ligne--alliance-olympie:hover td {
-  background: #e0f2fe;
+  background: rgba(65, 138, 179, .3);
 }
 
 .planif-dimanche-txt {
-  color: var(--danger-dark);
+  color: var(--danger-ink);
   font-weight: 700;
 }
 
@@ -2368,24 +2388,24 @@ select option.semaine-passee {
   font-weight: 700;
 }
 
-.planif-statut-badge--conclu { background: var(--green-tint); color: #166534; }
-.planif-statut-badge--propose { background: var(--blue-tint); color: #0c4a6e; }
-.planif-statut-badge--force { background: var(--orange-tint); color: #9a3412; }
+.planif-statut-badge--conclu { background: var(--green-tint); color: var(--green-ink); }
+.planif-statut-badge--propose { background: var(--blue-tint); color: var(--blue-ink); }
+.planif-statut-badge--force { background: var(--orange-tint); color: var(--orange-ink); }
 .planif-statut-badge--non-conclu { background: var(--warn-tint); color: var(--warn-text); }
 
 .planif-concl-alerte-olympie {
   margin-bottom: 10px;
   padding: 8px 12px;
   border-radius: var(--radius-sm);
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--warn-tint);
+  color: var(--warn-text);
   font-size: 12.5px;
   font-weight: 700;
 }
 
 .planif-statut-badge--olympie-alerte {
-  background: #fde68a;
-  color: #78350f;
+  background: rgba(254, 195, 6, .26);
+  color: var(--warn-text);
   margin-left: 4px;
   white-space: nowrap;
 }
@@ -2398,8 +2418,8 @@ select option.semaine-passee {
   margin-bottom: 10px;
   padding: 8px 12px;
   border-radius: var(--radius-sm);
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--warn-tint);
+  color: var(--warn-text);
   font-size: 12.5px;
   font-weight: 700;
 }
@@ -2421,7 +2441,7 @@ select option.semaine-passee {
 .planif-kifekoi-note-journee {
   margin-top: 4px;
   font-size: 12.5px;
-  color: #9a3412;
+  color: var(--orange-ink);
   white-space: pre-line;
   line-height: 1.4;
 }

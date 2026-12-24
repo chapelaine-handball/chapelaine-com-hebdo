@@ -82,7 +82,7 @@ function afficherApercu(licencies) {
         <td>${l.sexe || '—'}</td>
         <td class="col-adresse" title="${l.adresseComplete || ''}">${l.adresseComplete || '—'}</td>
         <td>
-          <input type="number" class="att-input-tarif" data-index="${index}" value="${montantValeur}" placeholder="Tarif" style="width: 85px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--dark3); color: var(--text); font-weight: 700; text-align: right;"> €
+          <input type="number" class="att-input-tarif" data-index="${index}" value="${montantValeur}" placeholder="Tarif"> €
         </td>
         <td>${statutPaiement}</td>
       </tr>

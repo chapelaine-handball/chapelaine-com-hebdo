@@ -120,7 +120,7 @@ bandeau de la semaine dans l'export PDF.
 
 ### Navigation en 5 vues principales et barre d'actions épurée
 
-Le module **Planification** adopte la déclinaison claire **`identite-portes-erdre` v2.2** et
+Le module **Planification** adopte la déclinaison sombre **`identite-portes-erdre` v2.2** et
 regroupe ses écrans en **5 vues principales** :
 
 1. **Calendrier** : matrice saisonnière (palette ligne `48` préservée), vérification de bon
