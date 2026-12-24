@@ -53,6 +53,7 @@ export const POULES = {
   'F624450022': 'U15F-2',        // u15f-44 / U15F D3                    (Porterie)
   'M624445042': 'U16M-1',        // u16m-44 / U16M D5                    (Chapelaine)
   'M624445052': 'U16M-2',        // u16m-44 / U16M D6                    (Porterie)
+  'F62004001G': 'U17F-1',        // u17fpl / U17F PB                     (2ème phase régionale)
   'M624430022': 'U19M-1',        // u19m-44 / U19M D3                    (Chapelaine)
   'M624430052': 'U19M-2',        // u19m-44 / U19M D6                    (Alliance Erdre et Gesvres)
 

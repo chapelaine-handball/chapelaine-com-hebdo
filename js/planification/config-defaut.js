@@ -349,7 +349,7 @@ export const COLONNES_COLLECTIFS_DEFAUT = [
     lettre: 'J',
     id: 'U17F-1',
     libelle: '17 F\nAlliance Chap',
-    division: 'Pré Région\nPoule B',
+    division: 'Région\nPoule B',
     couleurEntete: COULEURS_LIGNE_48.allianceChapTreilPort,
     texteEnteteNoir: false,
     estAlliance: true,
@@ -1014,6 +1014,9 @@ export function normaliserConfigurationChargee(cfg) {
     }
     if (typeof col.allianceTreillieres !== 'boolean') {
       col.allianceTreillieres = Boolean(def?.allianceTreillieres);
+    }
+    if (col.id === 'U17F-1' && col.division === 'Pré Région\nPoule B' && def?.division) {
+      col.division = def.division;
     }
     if (col.clubPur === 'porterie') {
       col.sallesAutorisees = ['jahan'];

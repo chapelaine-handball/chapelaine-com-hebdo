@@ -14,8 +14,8 @@ Le système SHALL résoudre en priorité le nom court d'un collectif par corresp
 - **THEN** le nom de collectif affiché est le libellé configuré correspondant (`SM-1`)
 
 #### Scenario: Poule de championnat Phase 2 connue
-- **WHEN** une ligne CSV possède un `num poule` de Phase 2 (`M624400032`, `M624401002`, `M624402022`, `M624430022`, `M624430052`, `M624445042`, `M624445052`, `F624450012`, `F624450022`, `M624455002`, `M624455092`, `F624460052`, `F624460012`, `M624465082`, `M624465102`, `F624470042`, `Z624470032`, `Z624470072` ou `Z624470062`)
-- **THEN** le système résout le libellé court correspondant (`SM-2`, `SM-3`, `SM-4`, `U19M-1`, `U19M-2`, `U16M-1`, `U16M-2`, `U15F-1`, `U15F-2`, `U14M-1`, `U14M-2`, `U13F-1`, `U13F-2`, `U12M-1`, `U12M-2`, `U11F-1`, `U11M-1`, `U11M-2` ou `U11M-Porterie`)
+- **WHEN** une ligne CSV possède un `num poule` de Phase 2 (`M624400032`, `M624401002`, `M624402022`, `M624430022`, `M624430052`, `F62004001G`, `M624445042`, `M624445052`, `F624450012`, `F624450022`, `M624455002`, `M624455092`, `F624460052`, `F624460012`, `M624465082`, `M624465102`, `F624470042`, `Z624470032`, `Z624470072` ou `Z624470062`)
+- **THEN** le système résout le libellé court correspondant (`SM-2`, `SM-3`, `SM-4`, `U19M-1`, `U19M-2`, `U17F-1`, `U16M-1`, `U16M-2`, `U15F-1`, `U15F-2`, `U14M-1`, `U14M-2`, `U13F-1`, `U13F-2`, `U12M-1`, `U12M-2`, `U11F-1`, `U11M-1`, `U11M-2` ou `U11M-Porterie`)
 
 #### Scenario: Poule partagée par deux équipes du club
 - **WHEN** une ligne CSV possède un `num poule` partagé entre La Chapelaine et Porterie (ex. `Z624470051`)
