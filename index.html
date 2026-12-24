@@ -118,12 +118,20 @@
               <option value="domicile">Domicile uniquement</option>
               <option value="aPlanifier">À conclure / Proposés / Forcés</option>
               <option value="conclu">Conclus uniquement</option>
+              <option value="ecarts">Écarts Google Sheet uniquement</option>
             </select>
           </label>
+          <button type="button" class="planif-btn planif-btn--secondary" id="planif-btn-verifier-export">
+            🔍 Vérifier l'export (Sheet)
+          </button>
+          <button type="button" class="planif-btn planif-btn--secondary hidden" id="planif-btn-fermer-verif">
+            ✕ Fermer vérification
+          </button>
           <span class="planif-filtre-aide">
             Cliquez sur une cellule pour inspecter/forcer (commentaire obligatoire), sur la ligne 3 pour éditer les contraintes de la catégorie, ou sur une semaine pour configurer coupes/reports et indisponibilités.
           </span>
         </div>
+        <div class="planif-verif-bandeau hidden" id="planif-verif-bandeau" role="status"></div>
         <div class="planif-matrice-wrap" id="planif-matrice-wrap">
           <div class="empty-state">Chargement du jeu de données par défaut (export-0.csv à export-5.csv)…</div>
         </div>

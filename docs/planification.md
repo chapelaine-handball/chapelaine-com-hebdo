@@ -121,19 +121,22 @@ bandeau de la semaine dans l'export PDF.
 ### Onglets Conclusions Laurent, Christophe et Treillières
 
 Trois onglets dédiés listent chronologiquement les matchs à domicile **non conclus** à suivre
-(avec un statut unique **Non conclu**, filtres par **club porteur**, semaine et collectif,
-clic sur une ligne pour ouvrir la modale et bouton **Exporter CSV** générant un fichier UTF-8
-avec BOM et séparateur `;` respectant les filtres actifs : `conclusions_<vue>_<YYYY-MM-DD>.csv`) :
+(avec un statut unique **Non conclu**, colonne et filtre **Salle**, filtres par semaine et
+collectif, clic sur une ligne pour ouvrir la modale et bouton **Exporter CSV** générant un fichier
+UTF-8 avec BOM et séparateur `;` respectant les filtres actifs : `conclusions_<vue>_<YYYY-MM-DD>.csv`).
+Tout match prévu à **`Olympie`** déclenche une **alerte de validation préalable** (bandeau
+au-dessus du tableau, badge **`⚠ À valider (Olympie)`**, encadré dans la modale et statut CSV
+`Non conclu (À valider — Olympie)`) :
 
-- **Conclusions Laurent** : matchs à domicile non conclus prévus à `La Coutancière`, **hors équipes
-  portées par Treillières** (`SM-2` et `U19M-2` / club GestHand `6244085`).
-- **Conclusions Christophe** : matchs à domicile non conclus prévus à `Jean Jahan` (tous collectifs
-  confondus).
+- **Conclusions Laurent** : matchs à domicile non conclus **portés par La Chapelaine** (toutes
+  salles confondues).
+- **Conclusions Christophe** : matchs à domicile non conclus **portés par Porterie** (toutes
+  salles confondues).
 - **Conclusions Treillières** : matchs à domicile non conclus soit **portés par Treillières**
   (`SM-2` et `U19M-2` / `6244085`, quelle que soit la salle), soit en **Alliance Erdre et Gesvres**
-  joués à `Olympie`. Une légende, la colonne **Salle**, la colonne **Origine** (badge violet
-  `Porté par Treillières` / badge cyan `Alliance · Olympie`), un style de ligne distinct et un
-  filtre **Origine** différencient visuellement ces deux catégories.
+  joués à `Olympie`. Une légende, la colonne **Origine** (badge violet `Porté par Treillières` /
+  badge cyan `Alliance · Olympie`), un style de ligne distinct et un filtre **Origine**
+  différencient visuellement ces deux catégories.
 
 ---
 
@@ -145,6 +148,16 @@ avec BOM et séparateur `;` respectant les filtres actifs : `conclusions_<vue>_<
   (`18vH-lYEBX54Uu2dZc2Iv6q0n1yfZNN0_OfUCf0Oua88`), avec lecture des commentaires/notes de la
   colonne `A` via `includeGridData=true`. Si `_Config_Planification` est absent, la configuration
   locale est conservée et enrichie des notes de journée importées.
+- **Vérification de bon export (`Vérifier l'export (Sheet)`)** : depuis la vue **Calendrier
+  saisonnier**, ce bouton relit la grille visuelle complète du classeur dédié d'import
+  (`SPREADSHEET_ID_IMPORT_PLANIFICATION`) et compare chaque cellule à la planification locale sur
+  la **journée**, l'**horaire** et le **lieu** (couleur de fond selon la palette ligne `48`,
+  équivalence `La Coutancière` / `Mazaire`, détection `d ` / texte rouge pour le dimanche et
+  texte barré pour les reports). Toute cellule en écart reçoit un encadrement rouge vif, une
+  pastille `⚠`, une infobulle comparative et un bloc détaillé dans la modale. Un bandeau de
+  synthèse et le filtre **Écarts Google Sheet uniquement** facilitent le contrôle ; les alertes
+  se recalculent immédiatement en mémoire après toute modification locale tant que le mode est
+  actif (`Fermer vérification` pour le quitter).
 - **Onglet visuel `Calendrier 26-27`** : grille formatée avec couleurs ligne `48`, bordures
   `SOLID_THICK` sur les matchs conclus, notes de cellules et légende complète en pied de tableau.
 - **Onglet technique `_Config_Planification`** *(masqué)* : configuration complète et décisions
