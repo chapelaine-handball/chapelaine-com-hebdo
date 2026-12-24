@@ -12,8 +12,8 @@ classeur Google Sheets que le *kifekoi*.
 
 Par défaut, le module charge **exclusivement** les six exports GestHand suivants :
 
-- **Résultats** : `assets/csv/2026-12-21_export-0.csv`, `2026-12-21_export-2.csv`, `2026-12-21_export-4.csv`
-- **Programmes** : `assets/csv/2026-12-21_export-1.csv`, `2026-12-21_export-3.csv`, `2026-12-21_export-5.csv`
+- **Résultats** : `assets/csv/export-0.csv`, `assets/csv/export-2.csv`, `assets/csv/export-4.csv`
+- **Programmes** : `assets/csv/export-1.csv`, `assets/csv/export-3.csv`, `assets/csv/export-5.csv`
 
 Un bouton **Importer CSV** permet de remplacer ce jeu à la demande durant la session.
 Les rencontres sont dédoublonnées par `code renc` en fusionnant les données `resultat`

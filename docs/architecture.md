@@ -136,11 +136,11 @@ flowchart LR
 
 ## Flux de données — Planification saisonnière
 
-Le module Planification (`js/planification/`) s'appuie sur le jeu exclusif `assets/csv/2026-12-21_export-0.csv` à `2026-12-21_export-5.csv`, le référentiel kilométrique de `distances-clubs.js` et le même classeur Google Sheets que le *kifekoi*. Voir [docs/planification.md](planification.md) pour le détail des règles et du code visuel de la ligne 48.
+Le module Planification (`js/planification/`) s'appuie sur le jeu exclusif `assets/csv/export-0.csv` à `assets/csv/export-5.csv`, le référentiel kilométrique de `distances-clubs.js` et le même classeur Google Sheets que le *kifekoi*. Voir [docs/planification.md](planification.md) pour le détail des règles et du code visuel de la ligne 48.
 
 ```mermaid
 flowchart LR
-    CSV_P["6 CSV GestHand<br/>2026-12-21_export-*.csv"] --> MOD_CAL["modele-calendrier.js<br/>Fusion, [V], km, équité"]
+    CSV_P["6 CSV GestHand<br/>export-*.csv"] --> MOD_CAL["modele-calendrier.js<br/>Fusion, [V], km, équité"]
     CFG["config-defaut.js<br/>Ligne 3, week-ends, salles P1"] --> MOD_CAL
     MOD_CAL --> MOTEUR["moteur-planification.js<br/>+ regles-contraintes.js"]
     MOTEUR --> RENDU["rendu-calendrier.js<br/>Matrice HTML & éditeurs"]

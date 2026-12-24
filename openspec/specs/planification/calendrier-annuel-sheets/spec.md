@@ -6,12 +6,12 @@ Afficher le calendrier annuel des matchs fidèle au code visuel de calendrier 26
 
 ## Requirements
 
-### Requirement: Chargement exclusif par défaut des exports GestHand 2026-12-21
-Au chargement du module `Planification`, le système SHALL pré-charger uniquement les six fichiers `assets/csv/2026-12-21_export-0.csv` à `assets/csv/2026-12-21_export-5.csv`, en fusionnant les fichiers `resultat` et `programme` dédoublonnés par `code renc`, tout en permettant un import manuel complémentaire de CSV GestHand.
+### Requirement: Chargement exclusif par défaut des exports GestHand génériques
+Au chargement du module `Planification`, le système SHALL pré-charger uniquement les six fichiers `assets/csv/export-0.csv` à `assets/csv/export-5.csv`, en fusionnant les fichiers `resultat` et `programme` dédoublonnés par `code renc`, tout en permettant un import manuel complémentaire de CSV GestHand.
 
 #### Scenario: Initialisation du module avec le jeu de données par défaut
 - **WHEN** l'utilisateur ouvre l'onglet `Planification` pour la première fois sans import manuel
-- **THEN** le système charge exclusivement `assets/csv/2026-12-21_export-0.csv` à `assets/csv/2026-12-21_export-5.csv`, sans charger les autres exports présents dans `assets/csv/`
+- **THEN** le système charge exclusivement `assets/csv/export-0.csv` à `assets/csv/export-5.csv`, sans charger les autres exports présents dans `assets/csv/`
 
 #### Scenario: Dédoublonnage des rencontres entre exports de clubs partenaires
 - **WHEN** un même `code renc` apparaît dans les exports de La Chapelaine, Porterie et HBC Gesvres (ex. derby ou triangulaire)

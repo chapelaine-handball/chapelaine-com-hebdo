@@ -6,12 +6,12 @@
 
 // Jeu exclusif de 6 exports GestHand chargés par défaut pour le module Planification
 export const FICHIERS_CSV_PLANIFICATION_DEFAUT = [
-  'assets/csv/2026-12-21_export-0.csv',
-  'assets/csv/2026-12-21_export-1.csv',
-  'assets/csv/2026-12-21_export-2.csv',
-  'assets/csv/2026-12-21_export-3.csv',
-  'assets/csv/2026-12-21_export-4.csv',
-  'assets/csv/2026-12-21_export-5.csv',
+  'assets/csv/export-0.csv',
+  'assets/csv/export-1.csv',
+  'assets/csv/export-2.csv',
+  'assets/csv/export-3.csv',
+  'assets/csv/export-4.csv',
+  'assets/csv/export-5.csv',
 ];
 
 // Semaine pivot à partir de laquelle les matchs sans conclusion sont proposés

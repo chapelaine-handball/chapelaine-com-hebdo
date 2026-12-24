@@ -1,6 +1,6 @@
 /**
  * Contrôleur principal du module Planification (#module-planification).
- * - Charge exclusivement par défaut les 6 exports CSV 2026-12-21_export-*.csv.
+ * - Charge exclusivement par défaut les 6 exports CSV assets/csv/export-0.csv à export-5.csv.
  * - Orchestre la matrice interactive, l'équité des salles Alliance, les éditeurs
  *   (Ligne 3, week-ends spéciaux / indisponibilités, règles du moteur),
  *   la confirmation utilisateur avant d'ouvrir le dimanche à 09h00,
@@ -934,7 +934,7 @@ export function initialiserPlanification() {
     if (e.target === modale) modale.classList.add('hidden');
   });
 
-  // Chargement initial des 6 fichiers par défaut 2026-12-21_export-*.csv
+  // Chargement initial des 6 fichiers par défaut export-0.csv à export-5.csv
   // et génération automatique d'une proposition par défaut dès l'ouverture
   chargerCsvParDefaut()
     .then(() => {
