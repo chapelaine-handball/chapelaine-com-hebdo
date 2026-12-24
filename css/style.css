@@ -1937,6 +1937,60 @@ select option.semaine-passee {
 .planif-pastille--force { background: #ea580c; }
 .planif-pastille--todo { background: #ca8a04; }
 
+.planif-td--ecart-sheet {
+  box-shadow: inset 0 0 0 3px #ef4444, 0 0 0 1px #991b1b;
+  cursor: pointer;
+}
+
+.planif-pastille--alerte-sheet {
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 10px;
+  padding: 0 4px;
+  box-shadow: 0 0 0 1px #ffffff;
+}
+
+.planif-verif-bandeau {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+}
+
+.planif-verif-bandeau--alerte {
+  background: rgba(220, 38, 38, .16);
+  border-color: rgba(239, 68, 68, .65);
+  color: #fecaca;
+}
+
+.planif-verif-bandeau--ok {
+  background: rgba(22, 163, 74, .16);
+  border-color: rgba(34, 197, 94, .55);
+  color: #bbf7d0;
+}
+
+.planif-modale-ecart {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: rgba(220, 38, 38, .15);
+  border: 1px solid rgba(239, 68, 68, .6);
+  color: #fecaca;
+  font-size: 13px;
+}
+
+.planif-modale-ecart-titre {
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.planif-modale-ecart ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
 .planif-legende-wrap {
   margin-top: 14px;
   background: var(--dark2);
@@ -2328,6 +2382,44 @@ select option.semaine-passee {
 .planif-statut-badge--propose { background: rgba(59, 130, 246, .2); color: #93c5fd; }
 .planif-statut-badge--force { background: rgba(234, 88, 12, .25); color: #fdba74; }
 .planif-statut-badge--non-conclu { background: rgba(234, 179, 8, .2); color: #fde047; }
+
+.planif-concl-alerte-olympie {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: rgba(245, 158, 11, .18);
+  border: 1px solid rgba(245, 158, 11, .7);
+  color: #fde68a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.planif-statut-badge--olympie-alerte {
+  background: rgba(245, 158, 11, .28);
+  color: #fef08a;
+  border: 1px solid #f59e0b;
+  margin-left: 4px;
+  white-space: nowrap;
+}
+
+.planif-conclusions-table tbody tr.planif-concl-ligne--alerte-olympie td {
+  background: rgba(245, 158, 11, .12);
+}
+
+.planif-conclusions-table tbody tr.planif-concl-ligne--alerte-olympie:not(.planif-concl-ligne--treillieres):not(.planif-concl-ligne--alliance-olympie) td:first-child {
+  border-left: 4px solid #f59e0b;
+}
+
+.planif-modale-alerte-olympie {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: rgba(245, 158, 11, .18);
+  border: 1px solid rgba(245, 158, 11, .65);
+  color: #fde68a;
+  font-size: 13px;
+  font-weight: 600;
+}
 
 /* En-tête journée et commentaire colonne A dans l'aperçu Kifekoi */
 .planif-kifekoi-entete {

@@ -48,6 +48,8 @@ import {
 import {
   chargerDepuisGoogleSheets,
   chargerDepuisLocalStorage,
+  chargerGrilleVerificationSheets,
+  comparerPlanificationAvecSheets,
   effacerLocalStorage,
   exporterEtatEnJson,
   exporterVersGoogleSheets,
@@ -68,13 +70,17 @@ const etat = {
     statut: 'tous',
   },
   filtresConclusions: {
-    laurent: { clubPorteur: '', semaine: '', collectif: '' },
-    christophe: { clubPorteur: '', semaine: '', collectif: '' },
-    treillieres: { origine: '', clubPorteur: '', semaine: '', collectif: '' },
+    laurent: { salle: '', clubPorteur: '', semaine: '', collectif: '' },
+    christophe: { salle: '', clubPorteur: '', semaine: '', collectif: '' },
+    treillieres: { origine: '', salle: '', clubPorteur: '', semaine: '', collectif: '' },
   },
   nonPlaces: [],
   demandesOuverture9h: [],
   cleModale: null,
+  grilleVerifSheet: null,
+  ecartsSheet: null,
+  horodatageVerifSheet: null,
+  nomOngletVerifSheet: '',
 };
 
 function afficherStatut(message, type = 'info') {
@@ -151,15 +157,57 @@ function activerOnglet(nom) {
   });
 }
 
+function recalculerEcartsSheet() {
+  if (etat.grilleVerifSheet && etat.modele && etat.config) {
+    etat.ecartsSheet = comparerPlanificationAvecSheets(etat.modele, etat.config, etat.grilleVerifSheet);
+  } else {
+    etat.ecartsSheet = null;
+  }
+}
+
+function rendreBandeauVerification() {
+  const bandeau = document.getElementById('planif-verif-bandeau');
+  const btnFermer = document.getElementById('planif-btn-fermer-verif');
+  if (!bandeau) return;
+
+  if (!etat.grilleVerifSheet || !etat.ecartsSheet) {
+    bandeau.classList.add('hidden');
+    bandeau.innerHTML = '';
+    btnFermer?.classList.add('hidden');
+    return;
+  }
+
+  btnFermer?.classList.remove('hidden');
+  const nbEcarts = etat.ecartsSheet.size;
+  const heure = etat.horodatageVerifSheet
+    ? new Date(etat.horodatageVerifSheet).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+    : '';
+  const nom = etat.nomOngletVerifSheet || 'Calendrier';
+  const suffixeHeure = heure ? ` (vérifié à ${heure})` : '';
+
+  if (nbEcarts > 0) {
+    bandeau.className = 'planif-verif-bandeau planif-verif-bandeau--alerte';
+    bandeau.textContent = `⚠ ${nbEcarts} cellule(s) en écart par rapport au Google Sheet « ${nom} »${suffixeHeure}. Survolez ou cliquez sur une cellule encadrée en rouge pour voir le détail.`;
+  } else {
+    bandeau.className = 'planif-verif-bandeau planif-verif-bandeau--ok';
+    bandeau.textContent = `✅ Aucun écart détecté — la planification concorde avec le Google Sheet « ${nom} »${suffixeHeure}.`;
+  }
+  bandeau.classList.remove('hidden');
+}
+
 function rendreTout() {
   if (!etat.modele) return;
+
+  recalculerEcartsSheet();
 
   const statsEl = document.getElementById('planif-stats');
   if (statsEl) statsEl.innerHTML = rendreStatsHtml(etat.modele, etat.nonPlaces.length);
 
+  rendreBandeauVerification();
+
   const matriceWrap = document.getElementById('planif-matrice-wrap');
   if (matriceWrap) {
-    matriceWrap.innerHTML = rendreMatriceHtml(etat.modele, etat.config, etat.filtres);
+    matriceWrap.innerHTML = rendreMatriceHtml(etat.modele, etat.config, etat.filtres, etat.ecartsSheet);
     brancherInteractionsMatrice(matriceWrap);
   }
 
@@ -469,13 +517,47 @@ function ouvrirModaleCellule(cle) {
   const modale = document.getElementById('planif-modale');
   const titre = document.getElementById('planif-modale-titre');
   const body = document.getElementById('planif-modale-body');
-  if (!evt || !modale || !body || !titre) return;
+  if (!modale || !body || !titre) return;
+
+  const ecartSheet = etat.ecartsSheet?.get(cle) || null;
+  const blocEcartHtml = ecartSheet
+    ? `
+      <div class="planif-modale-ecart">
+        <div class="planif-modale-ecart-titre">⚠ Écart détecté avec le Google Sheet</div>
+        <ul>${ecartSheet.details.map((d) => `<li>${echapperHtml(d)}</li>`).join('')}</ul>
+      </div>
+    `
+    : '';
+
+  if (!evt) {
+    if (!ecartSheet) return;
+    const [semaine, idColonne] = cle.split(':');
+    etat.cleModale = cle;
+    titre.textContent = `${idColonne} — Écart Google Sheet (${semaine})`;
+    body.innerHTML = `
+      ${blocEcartHtml}
+      <p class="planif-modale-lock">
+        Aucun match actif n'est présent dans l'application pour cette cellule, mais le Google Sheet contient une rencontre planifiée.
+      </p>
+      <div class="planif-modale-recap">
+        <div><strong>Texte Google Sheet :</strong> ${echapperHtml(ecartSheet.sheet.texte.replace(/\n/g, ' ')) || '—'}</div>
+      </div>
+    `;
+    modale.classList.remove('hidden');
+    return;
+  }
 
   etat.cleModale = cle;
   const col = etat.config.colonnes.find((c) => c.id === evt.idColonne);
   titre.textContent = `${evt.idColonne} — ${evt.adversaire} (${evt.semaine})`;
 
+  const blocAlerteOlympieHtml = evt.estDomicile && evt.statut !== 'conclu' && evt.salleEffectif === 'olympie'
+    ? '<div class="planif-modale-alerte-olympie">⚠ Match prévu à Olympie : ce créneau doit être validé avant d\'être conclu.</div>'
+    : '';
+
   const infos = `
+    ${blocEcartHtml}
+    ${blocAlerteOlympieHtml}
     <div class="planif-modale-infos">
       <div><strong>Statut :</strong> ${echapperHtml(evt.statut)}${evt.verrouille ? ' 🔒' : ''}</div>
       <div><strong>Lieu :</strong> ${evt.estDomicile ? 'Domicile' : 'Extérieur'}</div>
@@ -812,6 +894,46 @@ export function initialiserPlanification() {
   document.getElementById('planif-filtre-statut')?.addEventListener('change', (e) => {
     etat.filtres.statut = e.target.value;
     rendreTout();
+  });
+
+  // Vérification visuelle de bon export par rapport au Google Sheet d'import
+  document.getElementById('planif-btn-verifier-export')?.addEventListener('click', async () => {
+    const btn = document.getElementById('planif-btn-verifier-export');
+    if (btn) btn.disabled = true;
+    try {
+      afficherStatut('Vérification de la grille par rapport au Google Sheet d\'import…', 'info');
+      const grille = await chargerGrilleVerificationSheets(etat.config);
+      etat.grilleVerifSheet = grille;
+      etat.horodatageVerifSheet = grille.horodatage;
+      etat.nomOngletVerifSheet = grille.nomOnglet;
+      rendreTout();
+      const nb = etat.ecartsSheet?.size || 0;
+      afficherStatut(
+        nb > 0
+          ? `Vérification terminée : ${nb} cellule(s) en écart avec « ${grille.nomOnglet} ».`
+          : `Vérification terminée : aucun écart avec « ${grille.nomOnglet} ».`,
+        nb > 0 ? 'warn' : 'ok'
+      );
+    } catch (err) {
+      console.error('[Planification] Vérification Google Sheets :', err);
+      afficherStatut(`Échec vérification Google Sheets (${err.message || err}). Données locales inchangées.`, 'warn');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
+
+  document.getElementById('planif-btn-fermer-verif')?.addEventListener('click', () => {
+    etat.grilleVerifSheet = null;
+    etat.ecartsSheet = null;
+    etat.horodatageVerifSheet = null;
+    etat.nomOngletVerifSheet = '';
+    if (etat.filtres.statut === 'ecarts') {
+      etat.filtres.statut = 'tous';
+      const selStatut = document.getElementById('planif-filtre-statut');
+      if (selStatut) selStatut.value = 'tous';
+    }
+    rendreTout();
+    afficherStatut('Mode vérification Google Sheet fermé.', 'info');
   });
 
   // Actions principales

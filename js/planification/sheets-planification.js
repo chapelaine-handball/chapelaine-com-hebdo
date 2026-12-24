@@ -14,7 +14,12 @@ import {
   formaterNoteTranchesKm,
   formaterTexteLigne3,
 } from './config-defaut.js';
-import { formaterTexteCellule, resoudreStyleCellule } from './modele-calendrier.js';
+import {
+  formaterHoraireCourt,
+  formaterTexteCellule,
+  minutesVersHoraireHHMM,
+  resoudreStyleCellule,
+} from './modele-calendrier.js';
 
 export const NOM_ONGLET_CALENDRIER = 'Calendrier 26-27';
 export const NOM_ONGLET_CONFIG = '_Config_Planification';
@@ -670,4 +675,378 @@ export async function chargerDepuisGoogleSheets(configCourante = null) {
   const { config, nbNotesImportees } = appliquerNotesColonneASurConfig(configBase, notesParSemaine);
 
   return { config, nbNotesImportees, sourceConfigSheets };
+}
+
+// ===== VÉRIFICATION DE CONFORMITÉ EXPORT / IMPORT GOOGLE SHEETS =====
+
+const PALETTE_LIEUX_RGB = [
+  { lieu: 'exterieur', rgb: hexVersRgbSheets(COULEURS_LIGNE_48.exterieur) },
+  { lieu: 'coutanciere', rgb: hexVersRgbSheets(COULEURS_LIGNE_48.domAllianceChapelle) },
+  { lieu: 'jahan', rgb: hexVersRgbSheets(COULEURS_LIGNE_48.domAlliancePorterie) },
+  { lieu: 'jahan', rgb: hexVersRgbSheets(COULEURS_LIGNE_48.domPorteriePur) },
+  { lieu: 'olympie', rgb: hexVersRgbSheets(COULEURS_LIGNE_48.domAllianceTreillieres) },
+  { lieu: 'blanc', rgb: BLANC_RGB },
+  { lieu: 'nonMatch', rgb: hexVersRgbSheets(COULEURS_LIGNE_48.vacances) },
+  { lieu: 'nonMatch', rgb: hexVersRgbSheets(COULEURS_LIGNE_48.relache) },
+  { lieu: 'nonMatch', rgb: hexVersRgbSheets(COULEURS_LIGNE_48.coupeReport) },
+];
+
+const SEUIL_DISTANCE_RGB = 0.22;
+
+function colonneIndexVersLettre(index) {
+  let n = index;
+  let resultat = '';
+  while (n >= 0) {
+    resultat = String.fromCharCode((n % 26) + 65) + resultat;
+    n = Math.floor(n / 26) - 1;
+  }
+  return resultat;
+}
+
+function extraireRgbCellule(colorStyle, colorLegacy) {
+  const brut = colorStyle?.rgbColor || colorLegacy || null;
+  if (!brut || typeof brut !== 'object' || Object.keys(brut).length === 0) return null;
+  return {
+    red: Number(brut.red ?? 0),
+    green: Number(brut.green ?? 0),
+    blue: Number(brut.blue ?? 0),
+  };
+}
+
+function classifierCouleurFondSheets(rgb, colonne) {
+  if (!rgb) {
+    return !colonne?.estAlliance && colonne?.clubPur === 'chapelaine' ? 'coutanciere' : null;
+  }
+
+  let meilleure = null;
+  let minDist = Infinity;
+  PALETTE_LIEUX_RGB.forEach((entree) => {
+    const dr = rgb.red - entree.rgb.red;
+    const dg = rgb.green - entree.rgb.green;
+    const db = rgb.blue - entree.rgb.blue;
+    const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+    if (dist < minDist) {
+      minDist = dist;
+      meilleure = entree.lieu;
+    }
+  });
+
+  if (!meilleure || minDist > SEUIL_DISTANCE_RGB || meilleure === 'nonMatch') return null;
+  if (meilleure === 'blanc') {
+    return !colonne?.estAlliance && colonne?.clubPur === 'chapelaine' ? 'coutanciere' : null;
+  }
+  return meilleure;
+}
+
+function estCouleurRougeDimanche(rgb) {
+  return Boolean(rgb && rgb.red >= 0.7 && rgb.green <= 0.35 && rgb.blue <= 0.35);
+}
+
+function estTexteSurchargeSansMatch(texte) {
+  const norm = String(texte || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+  if (!norm) return true;
+  return /^(r|relache|report|coupe(\b.*)?|finale(\b.*)?|vacances)$/.test(norm);
+}
+
+function extraireHoraireEtJourTexte(texte, estTexteRouge) {
+  const re = /(?:^|[\s\n(\[])(?:(dim\.?|d)\s*)?(\d{1,2})\s*(?:([hH])\s*(\d{2})?|(:)\s*(\d{2}))(?=$|[\s\n),;\]])/i;
+  const m = re.exec(String(texte || ''));
+  if (!m) {
+    return {
+      horaire: '',
+      horaireMin: null,
+      jour: estTexteRouge ? 'dimanche' : '',
+    };
+  }
+  const h = parseInt(m[2], 10);
+  const min = parseInt(m[4] || m[6] || '0', 10);
+  if (h < 0 || h > 23 || min < 0 || min > 59) {
+    return {
+      horaire: '',
+      horaireMin: null,
+      jour: estTexteRouge ? 'dimanche' : '',
+    };
+  }
+  const horaireMin = h * 60 + min;
+  const aPrefixeDim = Boolean(m[1]);
+  return {
+    horaire: minutesVersHoraireHHMM(horaireMin),
+    horaireMin,
+    jour: aPrefixeDim || estTexteRouge ? 'dimanche' : 'samedi',
+  };
+}
+
+/**
+ * Extrait les informations de planification (lieu, jour, horaire, barré) d'une cellule Google Sheets.
+ * @param {Object|null} cellule
+ * @param {Object} colonne
+ * @returns {Object}
+ */
+export function extraireCelluleGrilleSheets(cellule, colonne) {
+  const texte = String(cellule?.formattedValue || '').trim();
+  const eff = cellule?.effectiveFormat || cellule?.userEnteredFormat || {};
+  const estBarre = Boolean(eff.textFormat?.strikethrough);
+  const bgRgb = extraireRgbCellule(eff.backgroundColorStyle, eff.backgroundColor);
+  const fgRgb = extraireRgbCellule(eff.textFormat?.foregroundColorStyle, eff.textFormat?.foregroundColor);
+  const estTexteRouge = estCouleurRougeDimanche(fgRgb);
+  const { horaire, horaireMin, jour } = extraireHoraireEtJourTexte(texte, estTexteRouge);
+  const lieuBrut = classifierCouleurFondSheets(bgRgb, colonne);
+  const estSurcharge = !horaire
+    && estTexteSurchargeSansMatch(texte)
+    && lieuBrut !== 'exterieur'
+    && (lieuBrut === null || (!colonne?.estAlliance && colonne?.clubPur === 'chapelaine'));
+  const estVide = !texte || estSurcharge;
+  const estMatchActif = !estVide && !estBarre;
+
+  return {
+    texte,
+    estVide,
+    estBarre,
+    estMatchActif,
+    lieu: estMatchActif ? lieuBrut : null,
+    jour: estMatchActif ? jour : '',
+    horaire: estMatchActif ? horaire : '',
+    horaireMin: estMatchActif ? horaireMin : null,
+  };
+}
+
+/**
+ * Transforme le rowData Google Sheets en table indexée par clé "semaine:idColonne".
+ * @param {Array<Object>} rowData
+ * @param {Object} config
+ * @returns {{ cellulesParCle: Map<string, Object>, nbSemainesLues: number }}
+ */
+export function extraireGrilleVerificationSheets(rowData, config) {
+  const cellulesParCle = new Map();
+  const colonnes = config?.colonnes || [];
+  const semaines = config?.semaines || [];
+  if (!Array.isArray(rowData) || colonnes.length === 0 || semaines.length === 0) {
+    return { cellulesParCle, nbSemainesLues: 0 };
+  }
+
+  const mapParLibelle = new Map();
+  semaines.forEach((s) => {
+    const cle = normaliserLibelleDateColA(s.libelle);
+    if (cle) mapParLibelle.set(cle, s.semaine);
+  });
+
+  let nbSemainesLues = 0;
+  rowData.forEach((row, rowIndex) => {
+    if (rowIndex < 3) return;
+    const cellA = row?.values?.[0];
+    const libNorm = normaliserLibelleDateColA(cellA?.formattedValue || '');
+    let codeSemaine = libNorm ? mapParLibelle.get(libNorm) : undefined;
+    if (!codeSemaine) {
+      const idxSemaine = rowIndex - 3;
+      if (idxSemaine >= 0 && idxSemaine < semaines.length) {
+        codeSemaine = semaines[idxSemaine].semaine;
+      }
+    }
+    if (!codeSemaine) return;
+    nbSemainesLues += 1;
+
+    colonnes.forEach((col, colIdx) => {
+      const cellSheet = row?.values?.[colIdx + 1] || null;
+      const cle = `${codeSemaine}:${col.id}`;
+      cellulesParCle.set(cle, extraireCelluleGrilleSheets(cellSheet, col));
+    });
+  });
+
+  return { cellulesParCle, nbSemainesLues };
+}
+
+/**
+ * Charge la grille visuelle complète depuis le classeur dédié d'import (SPREADSHEET_ID_IMPORT_PLANIFICATION).
+ * @param {Object} config
+ * @returns {Promise<{ cellulesParCle: Map<string, Object>, nbSemainesLues: number, nomOnglet: string, horodatage: string }>}
+ */
+export async function chargerGrilleVerificationSheets(config) {
+  const token = await GoogleSheets.authentifier();
+  const baseUrl = `https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID_IMPORT_PLANIFICATION}`;
+  const headers = { Authorization: `Bearer ${token}` };
+
+  const metaRes = await fetch(`${baseUrl}?fields=sheets(properties(title,sheetId,hidden))`, { headers });
+  const metaJson = await metaRes.json();
+  if (!metaRes.ok) {
+    throw new Error(metaJson.error?.message || 'Impossible de lire les métadonnées du Google Sheet d\'import.');
+  }
+
+  const feuilles = (metaJson.sheets || []).map((s) => s.properties);
+  const feuilleVisuelle = feuilles.find((f) => f.title === NOM_ONGLET_CALENDRIER)
+    || feuilles.find((f) => !f.hidden && f.title !== NOM_ONGLET_CONFIG)
+    || null;
+  if (!feuilleVisuelle) {
+    throw new Error('Aucun onglet de calendrier visible trouvé dans le Google Sheet d\'import.');
+  }
+
+  const colonnes = config?.colonnes || [];
+  const semaines = config?.semaines || [];
+  const derniereCol = colonneIndexVersLettre(colonnes.length);
+  const nbLignes = Math.max(50, 3 + semaines.length + 2);
+  const plage = `${feuilleVisuelle.title}!A1:${derniereCol}${nbLignes}`;
+  const gridUrl = `${baseUrl}?ranges=${encodeURIComponent(plage)}`
+    + '&includeGridData=true'
+    + '&fields=sheets(data(rowData(values(formattedValue,effectiveFormat(backgroundColor,backgroundColorStyle,textFormat(foregroundColor,foregroundColorStyle,strikethrough))))))';
+
+  const gridRes = await fetch(gridUrl, { headers });
+  if (!gridRes.ok) {
+    const err = await gridRes.json();
+    throw new Error(err.error?.message || 'Impossible de lire la grille du Google Sheet d\'import.');
+  }
+  const gridJson = await gridRes.json();
+  const rowData = gridJson.sheets?.[0]?.data?.[0]?.rowData || [];
+  const { cellulesParCle, nbSemainesLues } = extraireGrilleVerificationSheets(rowData, config);
+
+  return {
+    cellulesParCle,
+    nbSemainesLues,
+    nomOnglet: feuilleVisuelle.title,
+    horodatage: new Date().toISOString(),
+  };
+}
+
+function normaliserLieuComparaison(lieu) {
+  if (lieu === 'mazaire') return 'coutanciere';
+  return lieu || null;
+}
+
+function libelleLieuVerification(lieu) {
+  if (lieu === 'exterieur') return 'Extérieur';
+  if (lieu === 'coutanciere') return 'La Coutancière';
+  if (lieu === 'mazaire') return 'Mazaire';
+  if (lieu === 'jahan') return 'Jean Jahan';
+  if (lieu === 'olympie') return 'Olympie';
+  return 'Non défini';
+}
+
+function libelleJourVerification(jour) {
+  if (jour === 'samedi') return 'Samedi';
+  if (jour === 'dimanche') return 'Dimanche';
+  return 'Non défini';
+}
+
+/**
+ * Compare la planification locale avec la grille extraite du Google Sheet d'import
+ * sur les critères : journée, horaire et lieu.
+ * @param {Object} modele
+ * @param {Object} config
+ * @param {{ cellulesParCle: Map<string, Object> }} grilleSheet
+ * @returns {Map<string, { cle: string, motifs: Array<string>, details: Array<string>, appli: Object, sheet: Object }>}
+ */
+export function comparerPlanificationAvecSheets(modele, config, grilleSheet) {
+  const ecarts = new Map();
+  if (!grilleSheet?.cellulesParCle) return ecarts;
+
+  const colonnes = config?.colonnes || [];
+  const semaines = config?.semaines || [];
+
+  semaines.forEach((sem) => {
+    colonnes.forEach((col) => {
+      const cle = `${sem.semaine}:${col.id}`;
+      const evt = modele?.evenementsParCle?.get(cle) || null;
+      const cellSheet = grilleSheet.cellulesParCle.get(cle) || null;
+
+      const appliActif = Boolean(evt && evt.statut !== 'report');
+      const sheetActif = Boolean(cellSheet?.estMatchActif);
+
+      let lieuAppli = null;
+      let jourAppli = '';
+      let horaireAppli = '';
+      let horaireMinAppli = null;
+
+      if (appliActif) {
+        if (!evt.estDomicile) {
+          lieuAppli = 'exterieur';
+        } else if (evt.salleEffectif) {
+          lieuAppli = evt.salleEffectif;
+        } else if (!col.estAlliance && col.clubPur === 'chapelaine') {
+          lieuAppli = 'coutanciere';
+        }
+        jourAppli = evt.jourSemaine === 'dimanche' ? 'dimanche' : evt.jourSemaine === 'samedi' ? 'samedi' : '';
+        horaireAppli = evt.horaireEffectif ? formaterHoraireCourt(evt.horaireEffectif) : '';
+        if (evt.horaireEffectif) {
+          const m = String(evt.horaireEffectif).match(/^(\d{1,2})\s*[:hH]\s*(\d{2})/);
+          if (m) horaireMinAppli = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+        }
+      }
+
+      const appli = {
+        actif: appliActif,
+        estDomicile: Boolean(evt?.estDomicile),
+        statut: evt?.statut || '',
+        lieu: lieuAppli,
+        jour: jourAppli,
+        horaire: horaireAppli,
+        horaireMin: horaireMinAppli,
+        adversaire: evt?.adversaire || '',
+      };
+
+      const sheet = {
+        actif: sheetActif,
+        estBarre: Boolean(cellSheet?.estBarre),
+        lieu: cellSheet?.lieu || null,
+        jour: cellSheet?.jour || '',
+        horaire: cellSheet?.horaire ? formaterHoraireCourt(cellSheet.horaire) : '',
+        horaireMin: cellSheet?.horaireMin ?? null,
+        texte: cellSheet?.texte || '',
+      };
+
+      if (!appliActif && !sheetActif) return;
+
+      const motifs = [];
+      const details = [];
+
+      if (appliActif && !sheetActif) {
+        motifs.push('presence');
+        const resumeAppli = `${libelleLieuVerification(appli.lieu)}, ${libelleJourVerification(appli.jour)} ${appli.horaire || '—'}`;
+        details.push(
+          `Match présent dans l'appli (${resumeAppli}) mais ${sheet.estBarre ? 'barré (reporté)' : 'absent'} dans le Sheet`
+        );
+      } else if (!appliActif && sheetActif) {
+        motifs.push('presence');
+        const resumeSheet = `${libelleLieuVerification(sheet.lieu)}, ${libelleJourVerification(sheet.jour)} ${sheet.horaire || '—'}`;
+        details.push(
+          `Match présent dans le Sheet (« ${sheet.texte.replace(/\n/g, ' ')} » — ${resumeSheet}) mais ${evt?.statut === 'report' ? 'reporté' : 'absent'} dans l'appli`
+        );
+      } else {
+        if (normaliserLieuComparaison(appli.lieu) !== normaliserLieuComparaison(sheet.lieu)) {
+          motifs.push('lieu');
+          details.push(`Lieu : ${libelleLieuVerification(appli.lieu)} (appli) ≠ ${libelleLieuVerification(sheet.lieu)} (Sheet)`);
+        }
+        if (appli.estDomicile) {
+          if (appli.jour && (appli.jour !== (sheet.jour || ''))) {
+            motifs.push('journee');
+            details.push(`Journée : ${libelleJourVerification(appli.jour)} (appli) ≠ ${libelleJourVerification(sheet.jour)} (Sheet)`);
+          } else if (!appli.jour && sheet.jour === 'dimanche') {
+            motifs.push('journee');
+            details.push(`Journée : ${libelleJourVerification(appli.jour)} (appli) ≠ ${libelleJourVerification(sheet.jour)} (Sheet)`);
+          }
+          if ((appli.horaireMin ?? null) !== (sheet.horaireMin ?? null)) {
+            motifs.push('horaire');
+            details.push(`Horaire : ${appli.horaire || 'Non défini'} (appli) ≠ ${sheet.horaire || 'Non défini'} (Sheet)`);
+          }
+        } else {
+          if (appli.jour && sheet.jour && appli.jour !== sheet.jour) {
+            motifs.push('journee');
+            details.push(`Journée : ${libelleJourVerification(appli.jour)} (appli) ≠ ${libelleJourVerification(sheet.jour)} (Sheet)`);
+          }
+          if (appli.horaireMin !== null && sheet.horaireMin !== null && appli.horaireMin !== sheet.horaireMin) {
+            motifs.push('horaire');
+            details.push(`Horaire : ${appli.horaire || 'Non défini'} (appli) ≠ ${sheet.horaire || 'Non défini'} (Sheet)`);
+          }
+        }
+      }
+
+      if (details.length > 0) {
+        ecarts.set(cle, { cle, motifs, details, appli, sheet });
+      }
+    });
+  });
+
+  return ecarts;
 }

@@ -118,23 +118,27 @@ Le module `Planification` SHALL nommer les sous-onglets **`Équilibrage`** et **
 - **WHEN** l'utilisateur consulte l'onglet `Équilibrage`
 - **THEN** chacune des 25 équipes (Alliance comme non-Alliance) est listée avec les colonnes `Dimanche à domicile` (détail réel + proposé/forcé) et `Dimanche à l'extérieur` hors reports
 
-### Requirement: Onglets Conclusions Laurent et Conclusions Christophe
-Le module `Planification` SHALL proposer deux onglets listant uniquement les rencontres à domicile **non conclues** : **`Conclusions Laurent`** (`La Coutancière` hors équipes portées par Treillières : `SM-2`, `U19M-2` / `6244085`) et **`Conclusions Christophe`** (`Jean Jahan`), avec statut unique **`Non conclu`**, filtres (`Club porteur`, `Semaine`, `Collectif`) et clic ouvrant la modale du match.
+### Requirement: Onglets Conclusions Laurent et Conclusions Christophe par club porteur
+Le module `Planification` SHALL filtrer **`Conclusions Laurent`** sur les matchs à domicile non conclus **portés par La Chapelaine** (toutes salles) et **`Conclusions Christophe`** sur ceux **portés par Porterie** (toutes salles), avec colonne et filtre **`Salle`**, filtres `Semaine`/`Collectif`, statut `Non conclu`, clic modale et une alerte visible sur tout match prévu à **`Olympie`** (à valider avant conclusion).
 
-#### Scenario: Filtrage de l'onglet Conclusions Laurent hors Treillières
+#### Scenario: Filtrage de Conclusions Laurent sur les équipes portées par La Chapelaine
 - **WHEN** l'utilisateur ouvre l'onglet `Conclusions Laurent`
-- **THEN** seuls les matchs à domicile non conclus prévus à `La Coutancière` non portés par Treillières (`SM-2` et `U19M-2` exclus) sont affichés, triés chronologiquement
+- **THEN** seuls les matchs à domicile non conclus portés par `La Chapelaine` sont affichés (toutes salles confondues : `La Coutancière`, `Jean Jahan`, `Olympie`…), avec la colonne `Salle` et triés chronologiquement
 
-#### Scenario: Affichage de tous les matchs de Jean Jahan dans Conclusions Christophe
+#### Scenario: Filtrage de Conclusions Christophe sur les équipes portées par Porterie
 - **WHEN** l'utilisateur ouvre l'onglet `Conclusions Christophe`
-- **THEN** tous les matchs à domicile non conclus prévus à `Jean Jahan` (tous collectifs confondus, y compris `U11M-Porterie` et les matchs Alliance affectés à Jean Jahan) sont affichés, triés chronologiquement
+- **THEN** seuls les matchs à domicile non conclus portés par `Porterie` sont affichés (toutes salles confondues : `La Coutancière`, `Jean Jahan`, `Olympie`…), avec la colonne `Salle` et triés chronologiquement
 
-#### Scenario: Filtrage par club porteur et statut unique Non conclu
-- **WHEN** l'utilisateur filtre un onglet de conclusions par `Club porteur` (ex. `Porterie` ou `La Chapelaine`)
-- **THEN** seuls les matchs correspondants sont affichés, tous avec le badge unique `Non conclu` (sans distinction `Proposé` / `Forcé`)
+#### Scenario: Filtrage par salle sur les onglets de conclusions
+- **WHEN** l'utilisateur sélectionne une salle dans le filtre `Salle` d'un onglet de conclusions
+- **THEN** seules les rencontres affectées à cette salle sont affichées
+
+#### Scenario: Alerte de validation préalable pour un match prévu à Olympie
+- **WHEN** un onglet de conclusions contient au moins un match non conclu prévu à `Olympie`
+- **THEN** un bandeau d'alerte s'affiche au-dessus du tableau, chaque ligne concernée porte le badge `⚠ À valider (Olympie)`, la modale rappelle cette obligation et le statut CSV indique `Non conclu (À valider — Olympie)`
 
 ### Requirement: Onglet Conclusions Treillières
-Le module `Planification` SHALL proposer un sous-onglet **`Conclusions Treillières`** (après `Conclusions Christophe`) listant les matchs à domicile non conclus portés par Treillières (toutes salles) ou en Alliance avec Treillières joués à `Olympie`. Il MUST différencier visuellement ces deux origines (colonne `Origine`, badge, style de ligne, légende) et offrir les filtres `Origine`, `Club porteur`, `Semaine` et `Collectif`.
+Le module `Planification` SHALL proposer **`Conclusions Treillières`** (après `Conclusions Christophe`) listant les matchs à domicile non conclus portés par Treillières (toutes salles) ou en Alliance avec Treillières joués à `Olympie`. Il MUST différencier visuellement ces origines, afficher la colonne/filtre `Salle` et une alerte de validation préalable sur tout match prévu à **`Olympie`**.
 
 #### Scenario: Affichage des matchs portés par Treillières quelle que soit la salle
 - **WHEN** l'utilisateur ouvre l'onglet `Conclusions Treillières`
@@ -142,7 +146,7 @@ Le module `Planification` SHALL proposer un sous-onglet **`Conclusions Treilliè
 
 #### Scenario: Affichage d'un match en Alliance avec Treillières joué à Olympie
 - **WHEN** un match à domicile non conclu d'un collectif de l'Alliance Erdre et Gesvres non porté par Treillières est affecté à la salle `Olympie`
-- **THEN** il apparaît dans `Conclusions Treillières` avec la salle `Olympie` et le badge **`Alliance · Olympie`**, visuellement distinct des matchs portés par Treillières
+- **THEN** il apparaît dans `Conclusions Treillières` avec la salle `Olympie`, le badge **`Alliance · Olympie`** et l'alerte de validation préalable **`⚠ À valider (Olympie)`**
 
 #### Scenario: Exclusion des matchs conclus et des matchs Alliance hors Olympie
 - **WHEN** un match est déjà conclu, reporté, ou appartient à l'Alliance Erdre et Gesvres sans être porté par Treillières ni joué à `Olympie`
@@ -170,3 +174,30 @@ Chaque onglet de conclusions (`Conclusions Laurent`, `Conclusions Christophe`, `
 #### Scenario: Bouton d'export désactivé lorsque la liste est vide
 - **WHEN** aucun match non conclu ne correspond aux filtres actifs d'un onglet de conclusions
 - **THEN** le bouton `Exporter CSV` de cet onglet est désactivé
+
+### Requirement: Vérification de conformité du calendrier avec le Google Sheet d'import
+La vue `Calendrier saisonnier` SHALL proposer un bouton **`Vérifier l'export`** lisant la grille visuelle du classeur dédié d'import (`SPREADSHEET_ID_IMPORT_PLANIFICATION`) et comparant chaque cellule à la planification locale sur la **journée**, l'**horaire** et le **lieu**. Il MUST marquer visiblement chaque cellule en écart (bordure rouge, pastille d'alerte, infobulle, détail en modale) et afficher un bandeau de synthèse avec filtre **`Écarts uniquement`**.
+
+#### Scenario: Lancement de la vérification depuis la vue Calendrier saisonnier
+- **WHEN** l'utilisateur clique sur `Vérifier l'export` dans `Calendrier saisonnier`
+- **THEN** le système lit la grille visuelle (`formattedValue`, couleur de fond, couleur de texte, texte barré) du classeur dédié d'import et affiche un bandeau de synthèse indiquant le nombre de cellules en écart ou la conformité complète
+
+#### Scenario: Alerte sur une cellule ayant un écart de journée, d'horaire ou de lieu
+- **WHEN** une cellule ne présente pas la même journée (`samedi`/`dimanche`), le même horaire ou le même lieu (`coutanciere`/`mazaire`, `jahan`, `olympie`, `exterieur`) entre l'application et le Google Sheet
+- **THEN** la cellule reçoit un marqueur d'alerte visuel très contrasté (bordure rouge vif et pastille `⚠`), une infobulle détaillant `Appli` vs `Sheet`, et un encadré comparatif dans la modale de détail
+
+#### Scenario: Aucune alerte lorsque la planification concorde
+- **WHEN** un match possède la même journée, le même horaire et le même lieu (en considérant `coutanciere` et `mazaire` équivalents côté couleur `#00B050`) dans l'application et dans le Google Sheet
+- **THEN** aucun marqueur d'alerte n'est affiché sur cette cellule
+
+#### Scenario: Match présent uniquement dans le Sheet ou uniquement dans l'application
+- **WHEN** un match actif existe dans l'application mais est absent ou barré dans le Sheet, ou inversement lorsqu'une cellule non barrée du Sheet contient un match planifié absent côté application
+- **THEN** la cellule est marquée en alerte dans la matrice et reste cliquable pour inspecter l'écart
+
+#### Scenario: Mise à jour temps réel et sortie du mode vérification
+- **WHEN** l'utilisateur modifie localement une cellule puis ferme le mode via `Fermer vérification`
+- **THEN** les alertes sont recalculées immédiatement en mémoire après la modification sans nouvel appel réseau, puis tous les marqueurs et le bandeau disparaissent à la fermeture
+
+#### Scenario: Repli en cas d'erreur réseau ou hors-ligne
+- **WHEN** la lecture de l'API Google Sheets échoue ou que l'utilisateur n'est pas authentifié
+- **THEN** le système affiche un message d'erreur clair sans modifier ni effacer la planification locale
