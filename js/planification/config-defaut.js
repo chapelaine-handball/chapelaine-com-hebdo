@@ -6,12 +6,12 @@
 
 // Jeu exclusif de 6 exports GestHand chargés par défaut pour le module Planification
 export const FICHIERS_CSV_PLANIFICATION_DEFAUT = [
-  'assets/csv/2026-12-21_export-0.csv',
-  'assets/csv/2026-12-21_export-1.csv',
-  'assets/csv/2026-12-21_export-2.csv',
-  'assets/csv/2026-12-21_export-3.csv',
-  'assets/csv/2026-12-21_export-4.csv',
-  'assets/csv/2026-12-21_export-5.csv',
+  'assets/csv/export-0.csv',
+  'assets/csv/export-1.csv',
+  'assets/csv/export-2.csv',
+  'assets/csv/export-3.csv',
+  'assets/csv/export-4.csv',
+  'assets/csv/export-5.csv',
 ];
 
 // Semaine pivot à partir de laquelle les matchs sans conclusion sont proposés
@@ -268,6 +268,7 @@ export const COLONNES_COLLECTIFS_DEFAUT = [
     couleurEntete: COULEURS_LIGNE_48.allianceTreilChapPort,
     texteEnteteNoir: false,
     estAlliance: true,
+    allianceTreillieres: true,
     clubPur: null,
     clubPorteur: 'treillieres',
     sallesAutorisees: ['coutanciere', 'jahan'],
@@ -284,6 +285,7 @@ export const COLONNES_COLLECTIFS_DEFAUT = [
     couleurEntete: COULEURS_LIGNE_48.alliancePorterieChapTreil,
     texteEnteteNoir: true,
     estAlliance: true,
+    allianceTreillieres: true,
     clubPur: null,
     clubPorteur: 'porterie',
     sallesAutorisees: ['coutanciere', 'jahan'],
@@ -300,6 +302,7 @@ export const COLONNES_COLLECTIFS_DEFAUT = [
     couleurEntete: COULEURS_LIGNE_48.alliancePorterieChapTreil,
     texteEnteteNoir: true,
     estAlliance: true,
+    allianceTreillieres: true,
     clubPur: null,
     clubPorteur: 'porterie',
     sallesAutorisees: ['coutanciere', 'jahan'],
@@ -316,6 +319,7 @@ export const COLONNES_COLLECTIFS_DEFAUT = [
     couleurEntete: COULEURS_LIGNE_48.allianceChapTreilPort,
     texteEnteteNoir: false,
     estAlliance: true,
+    allianceTreillieres: true,
     clubPur: null,
     clubPorteur: 'treillieres',
     sallesAutorisees: ['coutanciere', 'jahan'],
@@ -332,6 +336,7 @@ export const COLONNES_COLLECTIFS_DEFAUT = [
     couleurEntete: COULEURS_LIGNE_48.allianceTreilChapPort,
     texteEnteteNoir: false,
     estAlliance: true,
+    allianceTreillieres: true,
     clubPur: null,
     clubPorteur: 'chapelaine',
     sallesAutorisees: ['coutanciere', 'jahan'],
@@ -344,10 +349,11 @@ export const COLONNES_COLLECTIFS_DEFAUT = [
     lettre: 'J',
     id: 'U17F-1',
     libelle: '17 F\nAlliance Chap',
-    division: 'Pré Région\nPoule B',
+    division: 'Région\nPoule B',
     couleurEntete: COULEURS_LIGNE_48.allianceChapTreilPort,
     texteEnteteNoir: false,
     estAlliance: true,
+    allianceTreillieres: true,
     clubPur: null,
     clubPorteur: 'chapelaine',
     sallesAutorisees: ['coutanciere', 'jahan'],
@@ -1002,9 +1008,15 @@ export function normaliserConfigurationChargee(cfg) {
   });
 
   copie.colonnes.forEach((col) => {
+    const def = COLONNES_COLLECTIFS_DEFAUT.find((c) => c.id === col.id);
     if (!col.clubPorteur) {
-      const def = COLONNES_COLLECTIFS_DEFAUT.find((c) => c.id === col.id);
       col.clubPorteur = def?.clubPorteur || (col.clubPur === 'porterie' ? 'porterie' : 'chapelaine');
+    }
+    if (typeof col.allianceTreillieres !== 'boolean') {
+      col.allianceTreillieres = Boolean(def?.allianceTreillieres);
+    }
+    if (col.id === 'U17F-1' && col.division === 'Pré Région\nPoule B' && def?.division) {
+      col.division = def.division;
     }
     if (col.clubPur === 'porterie') {
       col.sallesAutorisees = ['jahan'];

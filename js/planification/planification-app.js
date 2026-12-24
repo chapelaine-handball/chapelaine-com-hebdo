@@ -1,6 +1,6 @@
 /**
  * Contrôleur principal du module Planification (#module-planification).
- * - Charge exclusivement par défaut les 6 exports CSV 2026-12-21_export-*.csv.
+ * - Charge exclusivement par défaut les 6 exports CSV assets/csv/export-0.csv à export-5.csv.
  * - Orchestre la matrice interactive, l'équité des salles Alliance, les éditeurs
  *   (Ligne 3, week-ends spéciaux / indisponibilités, règles du moteur),
  *   la confirmation utilisateur avant d'ouvrir le dimanche à 09h00,
@@ -35,6 +35,7 @@ import {
 } from './moteur-planification.js';
 import {
   echapperHtml,
+  genererCsvConclusions,
   rendreConclusionsHtml,
   rendreEditeurLigne3Html,
   rendreEditeurReglesHtml,
@@ -69,6 +70,7 @@ const etat = {
   filtresConclusions: {
     laurent: { clubPorteur: '', semaine: '', collectif: '' },
     christophe: { clubPorteur: '', semaine: '', collectif: '' },
+    treillieres: { origine: '', clubPorteur: '', semaine: '', collectif: '' },
   },
   nonPlaces: [],
   demandesOuverture9h: [],
@@ -172,6 +174,31 @@ function rendreTout() {
   rendrePanneauKifekoi();
   rendrePanneauConclusions('laurent');
   rendrePanneauConclusions('christophe');
+  rendrePanneauConclusions('treillieres');
+}
+
+function exporterConclusionsCsv(typeVue) {
+  if (!etat.modele || !etat.config) return;
+  const filtres = etat.filtresConclusions[typeVue] || {};
+  const { contenuCsv, nbMatchs } = genererCsvConclusions(etat.modele, etat.config, typeVue, filtres);
+  if (nbMatchs === 0) return;
+
+  const maintenant = new Date();
+  const dateJour = [
+    maintenant.getFullYear(),
+    String(maintenant.getMonth() + 1).padStart(2, '0'),
+    String(maintenant.getDate()).padStart(2, '0'),
+  ].join('-');
+  const nomFichier = `conclusions_${typeVue}_${dateJour}.csv`;
+
+  const blob = new Blob([contenuCsv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const lien = document.createElement('a');
+  lien.href = url;
+  lien.download = nomFichier;
+  lien.click();
+  URL.revokeObjectURL(url);
+  afficherStatut(`Export CSV généré : ${nbMatchs} match(s) (${nomFichier}).`, 'ok');
 }
 
 function rendrePanneauConclusions(typeVue) {
@@ -185,6 +212,10 @@ function rendrePanneauConclusions(typeVue) {
       filtres[sel.dataset.conclFiltre] = sel.value;
       rendrePanneauConclusions(typeVue);
     });
+  });
+
+  el.querySelector('[data-concl-export-csv]')?.addEventListener('click', () => {
+    exporterConclusionsCsv(typeVue);
   });
 
   el.querySelectorAll('[data-action-cell]').forEach((ligne) => {
@@ -903,7 +934,7 @@ export function initialiserPlanification() {
     if (e.target === modale) modale.classList.add('hidden');
   });
 
-  // Chargement initial des 6 fichiers par défaut 2026-12-21_export-*.csv
+  // Chargement initial des 6 fichiers par défaut export-0.csv à export-5.csv
   // et génération automatique d'une proposition par défaut dès l'ouverture
   chargerCsvParDefaut()
     .then(() => {

@@ -22,14 +22,12 @@ import {
 import { genererDocumentAbandonPdf } from './generateur-abandon-pdf.js';
 
 const FICHIERS_CSV_DEFAUT = [
-  'assets/csv/2026-07-01_export-0.csv',
-  'assets/csv/2026-07-01_export-1.csv',
-  'assets/csv/2026-11-23_export-0.csv',
-  'assets/csv/2026-11-23_export-1.csv',
-  'assets/csv/2026-11-23_export-2.csv',
-  'assets/csv/2026-11-23_export-3.csv',
-  'assets/csv/2026-11-23_export-4.csv',
-  'assets/csv/2026-11-23_export-5.csv',
+  'assets/csv/export-0.csv',
+  'assets/csv/export-1.csv',
+  'assets/csv/export-2.csv',
+  'assets/csv/export-3.csv',
+  'assets/csv/export-4.csv',
+  'assets/csv/export-5.csv',
 ];
 
 const ANNEE_CIVILE_MIN = 2026;

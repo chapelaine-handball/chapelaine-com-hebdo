@@ -567,13 +567,44 @@ const LIBELLES_CLUB_PORTEUR = {
   treillieres: 'Treillières',
 };
 
+const LIBELLES_ORIGINE_TREILLIERES = {
+  treillieres: 'Porté par Treillières',
+  'alliance-olympie': 'Alliance · Olympie',
+};
+
+/**
+ * Détermine la catégorie d'affichage d'un match dans Conclusions Treillières.
+ * @param {Object} evt
+ * @returns {'treillieres'|'alliance-olympie'|null}
+ */
+export function determinerOrigineTreillieres(evt) {
+  if (!evt) return null;
+  if (evt.estPorteParTreillieres) return 'treillieres';
+  if (evt.estAllianceTreillieres && evt.salleEffectif === 'olympie') return 'alliance-olympie';
+  return null;
+}
+
+/**
+ * Échappe une valeur de cellule selon la RFC 4180 pour un CSV à séparateur ';'.
+ * @param {string} valeur
+ * @returns {string}
+ */
+function echapperCelluleCsv(valeur) {
+  const texte = String(valeur ?? '');
+  if (/[;"\r\n]/.test(texte)) {
+    return `"${texte.replace(/"/g, '""')}"`;
+  }
+  return texte;
+}
+
 /**
  * Filtre et trie chronologiquement les matchs à domicile pour une vue de conclusions.
  * - 'laurent' : La Coutancière, hors équipes portées par Treillières (SM-2, U19M-2 / 6244085).
  * - 'christophe' : tous les matchs à Jean Jahan.
+ * - 'treillieres' : matchs portés par Treillières (toutes salles) ou Alliance avec Treillières joués à Olympie.
  * @param {Object} modele
- * @param {'laurent'|'christophe'} typeVue
- * @param {{ statut?: string, semaine?: string, collectif?: string }} [filtres]
+ * @param {'laurent'|'christophe'|'treillieres'} typeVue
+ * @param {{ origine?: string, clubPorteur?: string, semaine?: string, collectif?: string }} [filtres]
  * @returns {Array<Object>}
  */
 export function filtrerMatchsConclusions(modele, typeVue, filtres = {}) {
@@ -585,6 +616,10 @@ export function filtrerMatchsConclusions(modele, typeVue, filtres = {}) {
         if (e.salleEffectif !== 'coutanciere' || e.estPorteParTreillieres) return false;
       } else if (typeVue === 'christophe') {
         if (e.salleEffectif !== 'jahan') return false;
+      } else if (typeVue === 'treillieres') {
+        const origine = determinerOrigineTreillieres(e);
+        if (!origine) return false;
+        if (filtres.origine && origine !== filtres.origine) return false;
       } else {
         return false;
       }
@@ -618,24 +653,142 @@ function formaterDateMatchConclusion(evt) {
   return `${jour} ${jj}/${mm}`;
 }
 
+function formaterJourCsvConclusion(evt) {
+  if (evt.jourSemaine === 'samedi') return 'Samedi';
+  if (evt.jourSemaine === 'dimanche') return 'Dimanche';
+  return '';
+}
+
+function formaterDateCsvConclusion(evt) {
+  if (evt.dateExistante) return evt.dateExistante;
+  const dates = calculerDatesWeekEnd(evt.semaine);
+  const date = evt.jourSemaine === 'samedi'
+    ? dates?.samedi
+    : evt.jourSemaine === 'dimanche'
+      ? dates?.dimanche
+      : null;
+  if (!date) return '';
+  const jj = String(date.getUTCDate()).padStart(2, '0');
+  const mm = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const aaaa = date.getUTCFullYear();
+  return `${jj}/${mm}/${aaaa}`;
+}
+
 /**
- * Rendu d'une vue de suivi des conclusions (Laurent ou Christophe).
+ * Génère le contenu CSV UTF-8 avec BOM (séparateur ';') des rencontres filtrées d'un onglet de conclusions.
  * @param {Object} modele
  * @param {Object} config
- * @param {'laurent'|'christophe'} typeVue
- * @param {{ clubPorteur?: string, semaine?: string, collectif?: string }} [filtres]
+ * @param {'laurent'|'christophe'|'treillieres'} typeVue
+ * @param {{ origine?: string, clubPorteur?: string, semaine?: string, collectif?: string }} [filtres]
+ * @returns {{ contenuCsv: string, nbMatchs: number }}
+ */
+export function genererCsvConclusions(modele, config, typeVue, filtres = {}) {
+  const estTreillieres = typeVue === 'treillieres';
+  const affiches = filtrerMatchsConclusions(modele, typeVue, filtres);
+  const semainesMap = new Map((config?.semaines || []).map((s) => [s.semaine, s]));
+
+  const enTete = estTreillieres
+    ? [
+      'Semaine',
+      'Libellé semaine',
+      'Jour',
+      'Date',
+      'Horaire',
+      'Salle',
+      'Origine',
+      'Collectif',
+      'Club porteur',
+      'Code renc.',
+      'Adversaire',
+      'Statut',
+    ]
+    : [
+      'Semaine',
+      'Libellé semaine',
+      'Jour',
+      'Date',
+      'Horaire',
+      'Salle',
+      'Collectif',
+      'Club porteur',
+      'Code renc.',
+      'Adversaire',
+      'Statut',
+    ];
+
+  const lignes = [enTete.map(echapperCelluleCsv).join(';')];
+  affiches.forEach((evt) => {
+    const infoSem = semainesMap.get(evt.semaine);
+    const libSem = infoSem ? infoSem.libelle.replace(/\n/g, ' ') : evt.semaine;
+    const jourTxt = formaterJourCsvConclusion(evt);
+    const dateTxt = formaterDateCsvConclusion(evt);
+    const horaire = evt.horaireEffectif ? formaterHoraireCourt(evt.horaireEffectif) : '';
+    const salle = evt.salleEffectif ? libelleSalle(evt.salleEffectif) : '';
+    const porteur = LIBELLES_CLUB_PORTEUR[evt.clubPorteur] || evt.clubPorteur || '';
+    const codes = (evt.codesRenc || []).join(', ');
+    const adversaire = `${evt.maillotVert ? '[V] ' : ''}${evt.adversaire}`;
+
+    const valeurs = estTreillieres
+      ? [
+        evt.semaine,
+        libSem,
+        jourTxt,
+        dateTxt,
+        horaire,
+        salle,
+        LIBELLES_ORIGINE_TREILLIERES[determinerOrigineTreillieres(evt)] || '',
+        evt.idColonne,
+        porteur,
+        codes,
+        adversaire,
+        'Non conclu',
+      ]
+      : [
+        evt.semaine,
+        libSem,
+        jourTxt,
+        dateTxt,
+        horaire,
+        salle,
+        evt.idColonne,
+        porteur,
+        codes,
+        adversaire,
+        'Non conclu',
+      ];
+    lignes.push(valeurs.map(echapperCelluleCsv).join(';'));
+  });
+
+  return {
+    contenuCsv: `\uFEFF${lignes.join('\r\n')}`,
+    nbMatchs: affiches.length,
+  };
+}
+
+/**
+ * Rendu d'une vue de suivi des conclusions (Laurent, Christophe ou Treillières).
+ * @param {Object} modele
+ * @param {Object} config
+ * @param {'laurent'|'christophe'|'treillieres'} typeVue
+ * @param {{ origine?: string, clubPorteur?: string, semaine?: string, collectif?: string }} [filtres]
  * @returns {string}
  */
 export function rendreConclusionsHtml(modele, config, typeVue, filtres = {}) {
+  const estTreillieres = typeVue === 'treillieres';
   const titre = typeVue === 'laurent'
     ? 'Conclusions Laurent — La Coutancière (hors équipes portées par Treillières)'
-    : 'Conclusions Christophe — Jean Jahan';
+    : typeVue === 'christophe'
+      ? 'Conclusions Christophe — Jean Jahan'
+      : 'Conclusions Treillières — Matchs portés par Treillières & Alliance à Olympie';
   const description = typeVue === 'laurent'
     ? 'Rencontres à domicile non conclues prévues à La Coutancière, à l\'exclusion des collectifs portés par Treillières (SM-2, U19M-2 / club 6244085). Cliquez sur une ligne pour modifier ou forcer le créneau.'
-    : 'Rencontres à domicile non conclues prévues à Jean Jahan (tous collectifs confondus). Cliquez sur une ligne pour modifier ou forcer le créneau.';
+    : typeVue === 'christophe'
+      ? 'Rencontres à domicile non conclues prévues à Jean Jahan (tous collectifs confondus). Cliquez sur une ligne pour modifier ou forcer le créneau.'
+      : 'Rencontres à domicile non conclues portées par Treillières (SM-2, U19M-2 / club 6244085, toutes salles confondues) ou en Alliance Erdre et Gesvres jouées à Olympie. Cliquez sur une ligne pour modifier ou forcer le créneau.';
 
   const tous = filtrerMatchsConclusions(modele, typeVue);
   const filtresActifs = {
+    origine: estTreillieres ? (filtres.origine || '') : '',
     clubPorteur: filtres.clubPorteur || '',
     semaine: filtres.semaine || '',
     collectif: filtres.collectif || '',
@@ -660,16 +813,65 @@ export function rendreConclusionsHtml(modele, config, typeVue, filtres = {}) {
     <option value="${echapperHtml(id)}" ${filtresActifs.collectif === id ? 'selected' : ''}>${echapperHtml(id)}</option>
   `).join('');
 
+  const legendeHtml = estTreillieres
+    ? `
+      <div class="planif-concl-legende">
+        <span class="planif-concl-legende-item">
+          <span class="planif-origine-badge planif-origine-badge--treillieres">Porté par Treillières</span>
+          Matchs portés par HBC Gesvres (SM-2, U19M-2), quelle que soit la salle
+        </span>
+        <span class="planif-concl-legende-item">
+          <span class="planif-origine-badge planif-origine-badge--alliance-olympie">Alliance · Olympie</span>
+          Matchs en Alliance Erdre et Gesvres (portés par La Chapelaine ou Porterie) joués à Olympie
+        </span>
+      </div>
+    `
+    : '';
+
+  const filtreOrigineHtml = estTreillieres
+    ? `
+      <label class="planif-filtre-item">
+        Origine
+        <select data-concl-filtre="origine">
+          <option value="">Toutes</option>
+          <option value="treillieres" ${filtresActifs.origine === 'treillieres' ? 'selected' : ''}>Porté par Treillières</option>
+          <option value="alliance-olympie" ${filtresActifs.origine === 'alliance-olympie' ? 'selected' : ''}>Alliance · Olympie</option>
+        </select>
+      </label>
+    `
+    : '';
+
   const lignes = affiches.map((evt) => {
     const infoSem = semainesMap.get(evt.semaine);
     const libSem = infoSem ? infoSem.libelle.replace(/\n/g, ' ') : evt.semaine;
     const dateTxt = formaterDateMatchConclusion(evt);
     const classeDate = evt.jourSemaine === 'dimanche' ? ' class="planif-dimanche-txt"' : '';
     const horaire = evt.horaireEffectif ? formaterHoraireCourt(evt.horaireEffectif) : '—';
+    const salle = evt.salleEffectif ? libelleSalle(evt.salleEffectif) : '—';
     const porteur = LIBELLES_CLUB_PORTEUR[evt.clubPorteur] || evt.clubPorteur || '—';
     const codes = (evt.codesRenc || []).join(', ') || '—';
     const adversaire = `${evt.maillotVert ? '[V] ' : ''}${evt.adversaire}`;
     const note = evt.commentaire ? ' <span title="Commentaire / note">💬</span>' : '';
+
+    if (estTreillieres) {
+      const origine = determinerOrigineTreillieres(evt);
+      const classeLigne = origine ? ` class="planif-concl-ligne--${origine}"` : '';
+      const libOrigine = LIBELLES_ORIGINE_TREILLIERES[origine] || '—';
+      return `
+        <tr data-action-cell="${echapperHtml(evt.cle)}"${classeLigne}>
+          <td><strong>${echapperHtml(libSem)}</strong><br><small>${echapperHtml(evt.semaine)}</small></td>
+          <td${classeDate}>${echapperHtml(dateTxt)}</td>
+          <td><strong>${echapperHtml(horaire)}</strong></td>
+          <td>${echapperHtml(salle)}</td>
+          <td><span class="planif-origine-badge planif-origine-badge--${echapperHtml(origine || '')}">${echapperHtml(libOrigine)}</span></td>
+          <td><strong>${echapperHtml(evt.idColonne)}</strong></td>
+          <td>${echapperHtml(porteur)}</td>
+          <td><small>${echapperHtml(codes)}</small></td>
+          <td>${echapperHtml(adversaire)}</td>
+          <td><span class="planif-statut-badge planif-statut-badge--non-conclu">Non conclu</span>${note}</td>
+        </tr>
+      `;
+    }
 
     return `
       <tr data-action-cell="${echapperHtml(evt.cle)}">
@@ -685,22 +887,39 @@ export function rendreConclusionsHtml(modele, config, typeVue, filtres = {}) {
     `;
   }).join('');
 
+  const enTeteTableau = estTreillieres
+    ? `
+      <tr>
+        <th>Semaine</th>
+        <th>Date</th>
+        <th>Horaire</th>
+        <th>Salle</th>
+        <th>Origine</th>
+        <th>Collectif</th>
+        <th>Club porteur</th>
+        <th>Code renc.</th>
+        <th>Adversaire</th>
+        <th>Statut</th>
+      </tr>
+    `
+    : `
+      <tr>
+        <th>Semaine</th>
+        <th>Date</th>
+        <th>Horaire</th>
+        <th>Collectif</th>
+        <th>Club porteur</th>
+        <th>Code renc.</th>
+        <th>Adversaire</th>
+        <th>Statut</th>
+      </tr>
+    `;
+
   const contenuTable = affiches.length > 0
     ? `
       <div class="planif-table-scroll">
         <table class="planif-data-table planif-conclusions-table">
-          <thead>
-            <tr>
-              <th>Semaine</th>
-              <th>Date</th>
-              <th>Horaire</th>
-              <th>Collectif</th>
-              <th>Club porteur</th>
-              <th>Code renc.</th>
-              <th>Adversaire</th>
-              <th>Statut</th>
-            </tr>
-          </thead>
+          <thead>${enTeteTableau}</thead>
           <tbody>${lignes}</tbody>
         </table>
       </div>
@@ -711,7 +930,9 @@ export function rendreConclusionsHtml(modele, config, typeVue, filtres = {}) {
     <div class="fkm-card">
       <div class="section-title">${echapperHtml(titre)}</div>
       <p class="planif-desc">${echapperHtml(description)}</p>
+      ${legendeHtml}
       <div class="planif-filtres">
+        ${filtreOrigineHtml}
         <label class="planif-filtre-item">
           Club porteur
           <select data-concl-filtre="clubPorteur">
@@ -733,6 +954,9 @@ export function rendreConclusionsHtml(modele, config, typeVue, filtres = {}) {
             ${optionsCollectifs}
           </select>
         </label>
+        <button type="button" class="planif-btn planif-btn--secondary" data-concl-export-csv="${echapperHtml(typeVue)}"${affiches.length === 0 ? ' disabled' : ''}>
+          📥 Exporter CSV
+        </button>
         <span class="planif-filtre-aide">
           ${affiches.length} / ${tous.length} match(s) non conclu(s)
         </span>

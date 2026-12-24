@@ -593,6 +593,8 @@ export function construireModeleCalendrier(fichiersTextes, config, options = {})
     });
     const estEquipePorterie = colonne.clubPur === 'porterie' || hotePorterie;
     const clubPorteur = detecterClubPorteur(sousMatchs, colonne);
+    const estAllianceTreillieres = Boolean(colonne.allianceTreillieres)
+      || sousMatchs.some((m) => /ALLIANCE\s+ERDRE\s+ET\s+GESVRES/i.test(`${m['club rec'] || ''} ${m['club vis'] || ''}`));
 
     const evt = {
       cle,
@@ -603,6 +605,7 @@ export function construireModeleCalendrier(fichiersTextes, config, options = {})
       estEquipePorterie,
       clubPorteur,
       estPorteParTreillieres: clubPorteur === 'treillieres',
+      estAllianceTreillieres,
       estCoupe,
       estTriangulaire,
       nbSousMatchs: sousMatchs.length,

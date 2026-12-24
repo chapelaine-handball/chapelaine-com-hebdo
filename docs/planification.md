@@ -12,8 +12,8 @@ classeur Google Sheets que le *kifekoi*.
 
 Par défaut, le module charge **exclusivement** les six exports GestHand suivants :
 
-- **Résultats** : `assets/csv/2026-12-21_export-0.csv`, `2026-12-21_export-2.csv`, `2026-12-21_export-4.csv`
-- **Programmes** : `assets/csv/2026-12-21_export-1.csv`, `2026-12-21_export-3.csv`, `2026-12-21_export-5.csv`
+- **Résultats** : `assets/csv/export-0.csv`, `assets/csv/export-2.csv`, `assets/csv/export-4.csv`
+- **Programmes** : `assets/csv/export-1.csv`, `assets/csv/export-3.csv`, `assets/csv/export-5.csv`
 
 Un bouton **Importer CSV** permet de remplacer ce jeu à la demande durant la session.
 Les rencontres sont dédoublonnées par `code renc` en fusionnant les données `resultat`
@@ -118,16 +118,22 @@ Les commentaires de la journée (notes de la colonne `A` importées ou saisies d
 de week-end) sont affichés dans l'intitulé de la journée dans la vue **Kifekoi** et dans le
 bandeau de la semaine dans l'export PDF.
 
-### Onglets Conclusions Laurent et Conclusions Christophe
+### Onglets Conclusions Laurent, Christophe et Treillières
 
-Deux onglets dédiés listent chronologiquement les matchs à domicile **non conclus** à suivre
+Trois onglets dédiés listent chronologiquement les matchs à domicile **non conclus** à suivre
 (avec un statut unique **Non conclu**, filtres par **club porteur**, semaine et collectif,
-et clic sur une ligne pour ouvrir la modale) :
+clic sur une ligne pour ouvrir la modale et bouton **Exporter CSV** générant un fichier UTF-8
+avec BOM et séparateur `;` respectant les filtres actifs : `conclusions_<vue>_<YYYY-MM-DD>.csv`) :
 
 - **Conclusions Laurent** : matchs à domicile non conclus prévus à `La Coutancière`, **hors équipes
   portées par Treillières** (`SM-2` et `U19M-2` / club GestHand `6244085`).
 - **Conclusions Christophe** : matchs à domicile non conclus prévus à `Jean Jahan` (tous collectifs
   confondus).
+- **Conclusions Treillières** : matchs à domicile non conclus soit **portés par Treillières**
+  (`SM-2` et `U19M-2` / `6244085`, quelle que soit la salle), soit en **Alliance Erdre et Gesvres**
+  joués à `Olympie`. Une légende, la colonne **Salle**, la colonne **Origine** (badge violet
+  `Porté par Treillières` / badge cyan `Alliance · Olympie`), un style de ligne distinct et un
+  filtre **Origine** différencient visuellement ces deux catégories.
 
 ---
 

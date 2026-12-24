@@ -63,7 +63,7 @@ Dans l'onglet des déplacements (`#module-frais-km`), le système SHALL charger 
 
 #### Scenario: Chargement automatique des exports du club et affichage des collectifs
 - **WHEN** le module `Frais km` est initialisé
-- **THEN** le système charge les fichiers `assets/csv/2026-07-01_export-0.csv`, `assets/csv/2026-07-01_export-1.csv`, `assets/csv/2026-11-23_export-0.csv`, `assets/csv/2026-11-23_export-1.csv`, `assets/csv/2026-11-23_export-2.csv`, `assets/csv/2026-11-23_export-3.csv`, `assets/csv/2026-11-23_export-4.csv` et `assets/csv/2026-11-23_export-5.csv`, puis propose pour chaque saison active de l'année civile sélectionnée ses puces regroupées par catégorie pour les jeunes (`U11F`…`U19M`) et distinctes pour les Séniors (`SF-1`, `SF-2`, `SM-1` à `SM-4`), triées par âge croissant
+- **THEN** le système charge les fichiers `assets/csv/export-0.csv`, `assets/csv/export-1.csv`, `assets/csv/export-2.csv`, `assets/csv/export-3.csv`, `assets/csv/export-4.csv` et `assets/csv/export-5.csv`, puis propose pour chaque saison active de l'année civile sélectionnée ses puces regroupées par catégorie pour les jeunes (`U11F`…`U19M`) et distinctes pour les Séniors (`SF-1`, `SF-2`, `SM-1` à `SM-4`), triées par âge croissant
 
 #### Scenario: Sélection d'un ou plusieurs collectifs
 - **WHEN** l'utilisateur clique sur une ou plusieurs puces au sein d'une ou plusieurs saisons actives (par exemple `U12M` en `2025/2026` et `U14M` en `2026/2027`)
