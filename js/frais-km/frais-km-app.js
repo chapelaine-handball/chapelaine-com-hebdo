@@ -967,6 +967,7 @@ function appliquerClubSelectionne(idClub) {
   }
   if (alerteContact) alerteContact.textContent = club.contactEnvoi;
   if (alerteClub) alerteClub.textContent = club.nom;
+  document.getElementById('module-frais-km')?.setAttribute('data-fkm-club', club.id);
 
   if (!etat.adressePersonnalisee) {
     const inputAdresse = document.getElementById('fkm-adresse');

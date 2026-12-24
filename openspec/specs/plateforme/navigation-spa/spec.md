@@ -7,18 +7,18 @@ Cette capacité définit l'architecture globale d'application web mono-page (SPA
 ## Requirements
 
 ### Requirement: Affichage de l'en-tête identitaire de l'alliance de clubs
-L'application SHALL afficher en permanence un en-tête de navigation présentant le titre de la plateforme (`Super Chapelaine — Outils de gestion`) ainsi que les trois emblèmes officiels des entités partenaires (`La Chapelaine Handball`, `Portes de l'Erdre Alliance`, `Porterie Handball`).
+L'application SHALL afficher en permanence un en-tête unique compact (`sticky`) en mode clair présentant le logo Alliance fond clair (`logo-alliance-light-bg.png`), le titre `Super Chapelaine`, la navigation vers les 4 modules opérationnels et les blasons partenaires (`La Chapelaine Handball`, `Porterie Handball`).
 
 #### Scenario: Ouverture initiale de l'application
 - **WHEN** l'utilisateur ouvre l'application dans son navigateur
-- **THEN** la barre de navigation supérieure affiche l'intitulé `Super Chapelaine`, le sous-titre `Outils de gestion` et les trois logos officiels des clubs
+- **THEN** la barre de navigation unique sticky en mode clair affiche `logo-alliance-light-bg.png`, l'intitulé `Super Chapelaine`, les onglets `Com Hebdo`, `Planification`, `Attestations`, `Frais km` et les blasons partenaires compacts
 
 ### Requirement: Navigation par onglets entre les modules sans rechargement de page
-Le système SHALL proposer une barre d'onglets principaux (`Com Hebdo`, `Planification`, `Attestations`, `Frais km`, `Assistance`) permettant de basculer instantanément d'un module à l'autre en affichant uniquement le conteneur du module sélectionné et en masquant les autres, tout en préservant en mémoire et dans le DOM l'état courant des modules déjà utilisés durant la session.
+Le système SHALL proposer 4 onglets principaux (`Com Hebdo`, `Planification`, `Attestations`, `Frais km`) permettant de basculer instantanément d'un module à l'autre en affichant uniquement le conteneur du module sélectionné et en masquant les autres, tout en préservant en mémoire et dans le DOM l'état courant des modules déjà utilisés durant la session.
 
 #### Scenario: Module Com Hebdo actif par défaut au chargement
 - **WHEN** la page `index.html` est chargée pour la première fois
-- **THEN** l'onglet `Com Hebdo` est marqué comme actif et seul le conteneur `#module-com-hebdo` est visible tandis que `#module-planification`, `#module-attestation`, `#module-frais-km` et `#module-assistance` sont masqués
+- **THEN** l'onglet `Com Hebdo` est marqué comme actif et seul le conteneur `#module-com-hebdo` est visible tandis que `#module-planification`, `#module-attestation` et `#module-frais-km` sont masqués
 
 #### Scenario: Bascule vers un autre module et conservation de l'état en session
 - **WHEN** l'utilisateur a importé des données dans `Com Hebdo`, clique sur l'onglet `Attestations` puis revient sur `Com Hebdo`
@@ -28,9 +28,16 @@ Le système SHALL proposer une barre d'onglets principaux (`Com Hebdo`, `Planifi
 - **WHEN** l'utilisateur a importé des données dans `Com Hebdo`, clique sur l'onglet `Planification` puis revient sur `Com Hebdo`
 - **THEN** le conteneur `#module-planification` s'affiche lors du premier clic, puis le retour sur `Com Hebdo` restitue intégralement la semaine sélectionnée, les plannings et les visuels précédemment générés sans nouvel import
 
-### Requirement: Initialisation modulaire découplée et écran d'attente des modules à venir
-Au chargement du DOM, le contrôleur principal SHALL initialiser de manière indépendante chaque module opérationnel (`Com Hebdo`, `Planification`, `Attestations`, `Frais km`) sans état global partagé obligatoire, et présenter un écran d'attente explicite pour tout module annoncé mais non encore implémenté (`Assistance`).
+### Requirement: Initialisation modulaire découplée
+Au chargement du DOM, le contrôleur principal SHALL initialiser de manière indépendante chacun des 4 modules opérationnels (`Com Hebdo`, `Planification`, `Attestations`, `Frais km`) sans état global partagé obligatoire et sans onglet placeholder `Assistance`.
 
-#### Scenario: Consultation d'un module en cours de développement
-- **WHEN** l'utilisateur clique sur l'onglet `Assistance`
-- **THEN** l'application affiche l'encart d'information indiquant `Assistance membres — Module en cours de développement` sans provoquer d'erreur dans la console
+#### Scenario: Initialisation des 4 modules opérationnels sans onglet Assistance
+- **WHEN** la page `index.html` est chargée
+- **THEN** les 4 modules opérationnels sont initialisés sans erreur console et aucun onglet ni conteneur `Assistance` n'est présent dans l'interface
+
+### Requirement: Charte graphique claire identite-portes-erdre v2.2
+L'interface SHALL appliquer la charte claire `identite-portes-erdre` v2.2 : fond `#F8FAFC`, cartes `#FFFFFF`, sous-surfaces `#F1F5F9`, couleurs officielles (`#36A611`, `#F69200`, `#7C3AED`, `#418AB3`, `#111827`, `#5E5E5E`), aplats sans bordure `solid` décorative ni barre épaisse colorée, arrondis `4px`–`12px` et polices `Barlow`/`Bebas Neue`/`Contrail One`. Les visuels Instagram (`#000000`) et la matrice `Calendrier 26-27` (ligne `48`) restent préservés.
+
+#### Scenario: Affichage compact en mode clair et accent dynamique Frais km
+- **WHEN** l'utilisateur parcourt les 4 modules et sélectionne `La Chapelaine Handball` puis `Porterie Handball` dans `Frais km`
+- **THEN** l'interface adopte le mode clair compact sans bordure `solid` ni barre épaisse décorative, `Frais km` bascule son accent entre `#36A611` et `#F69200`, et les visuels Instagram conservent leur fond `#000000`

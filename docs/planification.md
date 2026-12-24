@@ -118,6 +118,25 @@ Les commentaires de la journée (notes de la colonne `A` importées ou saisies d
 de week-end) sont affichés dans l'intitulé de la journée dans la vue **Kifekoi** et dans le
 bandeau de la semaine dans l'export PDF.
 
+### Navigation en 5 vues principales et barre d'actions épurée
+
+Le module **Planification** adopte la déclinaison claire **`identite-portes-erdre` v2.2** et
+regroupe ses écrans en **5 vues principales** :
+
+1. **Calendrier** : matrice saisonnière (palette ligne `48` préservée), vérification de bon
+   export Google Sheet et légende complète repliable par défaut.
+2. **Équilibrage** : bilan des réceptions par salle et statistiques du dimanche.
+3. **Conclusions** : sélecteur segmenté regroupant **Laurent · Chapelaine**, **Christophe · Porterie**
+   et **Treillières · Olympie** avec compteurs dynamiques.
+4. **Kifekoi** : prévisualisation week-end et export PDF des semaines futures.
+5. **Paramètres** : sous-onglets **Contraintes (Ligne 3)**, **Week-ends & Salles** et
+   **Règles du moteur** (les clics sur la ligne `3` ou la colonne `A` de la matrice ouvrent
+   directement le bon sous-onglet).
+
+La barre d'actions expose directement **Proposer**, **Exporter Sheets** et **Charger Sheets** ;
+les actions secondaires (**Effacer propositions auto**, **Importer CSV**, **Export JSON**,
+**Import JSON**, **Réinitialiser**) sont regroupées dans le menu **⋯ Outils & données**.
+
 ### Onglets Conclusions Laurent, Christophe et Treillières
 
 Trois onglets dédiés listent chronologiquement les matchs à domicile **non conclus** à suivre

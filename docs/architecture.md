@@ -17,14 +17,13 @@ L'architecture repose sur des principes simples :
 
 ```mermaid
 flowchart TD
-    ENTREE["index.html<br/>Point d'entrée unique (SPA)"]
+    ENTREE["index.html<br/>En-tête unique sticky (52px)<br/>Charte claire identite-portes-erdre v2.2"]
     ENTREE --> APP["js/app.js<br/>Routeur & contrôleur principal"]
 
     APP --> MOD_ATT["Module Attestation<br/>js/attestation/"]
     APP --> MOD_COM["Module Com' hebdo<br/>js/com-hebdo/"]
-    APP --> MOD_PLA["Module Planification<br/>js/planification/"]
+    APP --> MOD_PLA["Module Planification (5 vues)<br/>js/planification/"]
     APP --> MOD_FRM["Module Frais km<br/>js/frais-km/"]
-    APP --> MOD_ASS["Module Assistance 🔜<br/>js/assistance/"]
 
     MOD_ATT --> RES_ATT["ressources/attestation-de-paiement/<br/>Tarifs CSV & Modèles DOCX"]
     MOD_COM --> FIXTURES["assets/csv/<br/>Exports CSV GestHand"]
@@ -37,7 +36,6 @@ flowchart TD
     style MOD_COM fill:#5a5,stroke:#333,color:#fff
     style MOD_PLA fill:#5a5,stroke:#333,color:#fff
     style MOD_FRM fill:#5a5,stroke:#333,color:#fff
-    style MOD_ASS fill:#999,stroke:#333,color:#fff
     style RES_ATT fill:#fc5,stroke:#333,color:#333
     style RES_FKM fill:#fc5,stroke:#333,color:#333
     style FIXTURES fill:#fc5,stroke:#333,color:#333
